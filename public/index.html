@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -9,15 +9,9 @@
 
 <style>
 :root{
- --green:#07845f;
- --dark:#056b4d;
- --light:#e8f7ef;
- --bg:#f5f7f6;
- --white:#fff;
- --text:#202923;
- --muted:#87928b;
- --border:#e8eeea;
- --red:#d65b5b;
+ --green:#07845f;--dark:#056b4d;--light:#e8f7ef;
+ --bg:#f5f7f6;--white:#fff;--text:#202923;
+ --muted:#87928b;--border:#e8eeea;--red:#d65b5b;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
@@ -90,7 +84,6 @@ main{padding:20px 17px}
 .modal{background:white;border-radius:22px;padding:23px;width:min(420px,100%);max-height:90vh;overflow:auto}
 .modal h2{margin-top:0}
 .modal-close{float:right;border:0;background:none;font-size:24px}
-.qr{display:grid;place-items:center;min-height:180px;border:1px dashed #cad8d0;border-radius:15px;margin:15px 0;padding:15px;text-align:center}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{background:#f5f8f6;border-radius:15px;padding:15px}
 .stat small{display:block;color:var(--muted)}
@@ -116,18 +109,74 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
 .method-option:has(input:checked){border:2px solid var(--green);background:#f1faf5}
 .method-option input{accent-color:var(--green);width:19px;height:19px}
 .method-icon{font-size:25px;color:var(--green);width:35px;text-align:center}
-.method-option strong{display:block}
-.method-option small{display:block;color:var(--muted);margin-top:4px}
 .step{display:none}
 .step.active{display:block}
 .code-box{background:#f5f8f6;padding:14px;border-radius:12px;word-break:break-all;font-family:monospace;font-size:13px}
 .qr-image{width:220px;height:220px;max-width:100%;object-fit:contain;background:white;padding:8px;border:1px solid var(--border);border-radius:12px}
+
+/* TELA DE LOGIN */
+.auth-screen{
+ display:none;position:fixed;inset:0;z-index:100;
+ background:var(--bg);align-items:center;justify-content:center;
+ padding:20px;overflow:auto;
+}
+.auth-screen.open{display:flex}
+.auth-card{
+ background:white;width:100%;max-width:410px;padding:27px;
+ border-radius:22px;border:1px solid var(--border);
+ box-shadow:0 8px 30px #153c2910;
+}
+.auth-logo{
+ width:62px;height:62px;border-radius:19px;background:var(--green);
+ color:white;display:grid;place-items:center;font-size:35px;margin-bottom:18px;
+}
+.auth-card h1{font-size:26px;margin:0 0 8px}
+.auth-card>p{font-size:14px;color:var(--muted);line-height:1.5}
+.auth-card input{
+ width:100%;padding:15px;border:1px solid var(--border);
+ border-radius:13px;margin:7px 0;outline:none;
+}
+.auth-card input:focus{border-color:var(--green)}
+.auth-secondary{
+ width:100%;border:1px solid var(--border);background:white;
+ color:var(--green);padding:15px;border-radius:13px;
+ font-weight:bold;margin-top:10px;
+}
+.auth-message{font-size:13px;color:var(--green);line-height:1.5;margin-top:14px;overflow-wrap:anywhere}
+.auth-switch{text-align:center;font-size:13px;margin-top:17px}
+.auth-switch button{border:0;background:none;color:var(--green);font-weight:bold}
+.auth-loading{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--green);font-weight:bold}
 @media(min-width:650px){body{padding-bottom:20px}}
 </style>
 </head>
 
 <body>
-<div class="app" id="app">
+
+<div class="auth-loading" id="authLoading">Conectando ao Peso Mexicano...</div>
+
+<!-- LOGIN E CADASTRO -->
+<div class="auth-screen" id="authScreen">
+ <div class="auth-card">
+  <div class="auth-logo">₱</div>
+  <h1 id="authTitle">Bem-vindo!</h1>
+  <p id="authSubtitle">Entre na sua conta para acessar sua carteira demonstrativa.</p>
+
+  <div id="authNameField" style="display:none">
+   <input id="authName" type="text" maxlength="40" placeholder="Seu nome">
+  </div>
+
+  <input id="authEmail" type="email" placeholder="Seu e-mail" autocomplete="email">
+  <input id="authPassword" type="password" placeholder="Sua senha" autocomplete="current-password">
+
+  <button class="primary" id="authMainButton" onclick="submitAuth()">Entrar</button>
+  <button class="auth-secondary" id="authSwitchButton" onclick="switchAuthMode()">Criar uma conta</button>
+
+  <div class="auth-message" id="authMessage"></div>
+  <div class="notice">Esta plataforma é um protótipo demonstrativo. Nenhum pagamento real é processado.</div>
+ </div>
+</div>
+
+<div class="app" id="app" style="display:none">
 
 <header>
  <div class="header-row">
@@ -149,40 +198,40 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
  <div class="balance" id="balance">$ 0,00</div>
  <div class="currency">MXN · Peso mexicano</div>
  <div class="balance-actions">
-  <button onclick="go('transfer')" data-pt="↗ Enviar" data-es="↗ Enviar">↗ Enviar</button>
-  <button onclick="go('charge')" data-pt="▦ Cobrar" data-es="▦ Cobrar">▦ Cobrar</button>
-  <button onclick="go('wallet')" data-pt="▣ Carteira" data-es="▣ Cartera">▣ Carteira</button>
+  <button onclick="go('transfer')">↗ Enviar</button>
+  <button onclick="go('charge')">▦ Cobrar</button>
+  <button onclick="go('wallet')">▣ Carteira</button>
  </div>
 </header>
 
 <main>
 
 <section class="page active" id="home">
- <div class="section-title" data-pt="Acesso rápido" data-es="Acceso rápido">Acesso rápido</div>
+ <div class="section-title">Acesso rápido</div>
  <div class="card">
   <div class="quick-grid">
-   <button class="quick" onclick="go('transfer')"><span class="quick-icon">↗</span><span data-pt="Enviar" data-es="Enviar">Enviar</span></button>
-   <button class="quick" onclick="go('charge')"><span class="quick-icon">▦</span><span data-pt="Cobrar" data-es="Cobrar">Cobrar</span></button>
-   <button class="quick" onclick="go('banks')"><span class="quick-icon">▣</span><span data-pt="Bancos" data-es="Bancos">Bancos</span></button>
-   <button class="quick" onclick="go('history')"><span class="quick-icon">◷</span><span data-pt="Extrato" data-es="Historial">Extrato</span></button>
-   <button class="quick" onclick="go('sales')"><span class="quick-icon">▤</span><span data-pt="Vendas" data-es="Ventas">Vendas</span></button>
-   <button class="quick" onclick="go('reports')"><span class="quick-icon">▥</span><span data-pt="Relatórios" data-es="Informes">Relatórios</span></button>
-   <button class="quick" onclick="go('settings')"><span class="quick-icon">⚙</span><span data-pt="Configurações" data-es="Configuración">Configurações</span></button>
+   <button class="quick" onclick="go('transfer')"><span class="quick-icon">↗</span><span>Enviar</span></button>
+   <button class="quick" onclick="go('charge')"><span class="quick-icon">▦</span><span>Cobrar</span></button>
+   <button class="quick" onclick="go('banks')"><span class="quick-icon">▣</span><span>Bancos</span></button>
+   <button class="quick" onclick="go('history')"><span class="quick-icon">◷</span><span>Extrato</span></button>
+   <button class="quick" onclick="go('sales')"><span class="quick-icon">▤</span><span>Vendas</span></button>
+   <button class="quick" onclick="go('reports')"><span class="quick-icon">▥</span><span>Relatórios</span></button>
+   <button class="quick" onclick="go('settings')"><span class="quick-icon">⚙</span><span>Configurações</span></button>
   </div>
  </div>
  <div class="promo">
   <small>SEU NEGÓCIO NO CONTROLE</small>
-  <h3 data-pt="Receba pagamentos com facilidade" data-es="Recibe pagos fácilmente">Receba pagamentos com facilidade</h3>
-  <p data-pt="Crie uma cobrança e compartilhe com seu cliente." data-es="Crea un cobro y compártelo con tu cliente.">Crie uma cobrança e compartilhe com seu cliente.</p>
-  <button onclick="go('charge')" data-pt="Criar cobrança →" data-es="Crear cobro →">Criar cobrança →</button>
+  <h3>Receba pagamentos com facilidade</h3>
+  <p>Crie uma cobrança e compartilhe com seu cliente.</p>
+  <button onclick="go('charge')">Criar cobrança →</button>
  </div>
- <div class="section-title" data-pt="Últimas movimentações" data-es="Últimos movimientos">Últimas movimentações</div>
+ <div class="section-title">Últimas movimentações</div>
  <div class="card" id="homeTransactions"><div class="empty">Suas movimentações aparecerão aqui.</div></div>
 </section>
 
 <section class="page" id="wallet">
- <h2 class="page-heading" data-pt="Minha carteira" data-es="Mi cartera">Minha carteira</h2>
- <p class="description" data-pt="Resumo dos valores registrados nesta demonstração." data-es="Resumen de los valores registrados en esta demostración.">Resumo dos valores registrados nesta demonstração.</p>
+ <h2 class="page-heading">Minha carteira</h2>
+ <p class="description">Resumo dos valores registrados nesta demonstração.</p>
  <div class="card">
   <small>Saldo demonstrativo</small>
   <div class="balance" style="color:var(--green)" id="walletBalance">$ 0,00</div>
@@ -196,47 +245,23 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
 </section>
 
 <section class="page" id="charge">
- <h2 class="page-heading" data-pt="Criar cobrança" data-es="Crear cobro">Criar cobrança</h2>
- <p class="description" data-pt="Informe o valor e escolha como deseja receber." data-es="Ingresa el importe y elige cómo deseas recibirlo.">Informe o valor e escolha como deseja receber.</p>
+ <h2 class="page-heading">Criar cobrança</h2>
+ <p class="description">Informe o valor e escolha como deseja receber.</p>
 
  <div class="card step active" id="chargeStep1">
-  <div class="field">
-   <label data-pt="Valor da cobrança · MXN" data-es="Importe del cobro · MXN">Valor da cobrança · MXN</label>
-   <input id="chargeAmount" class="amount-input" type="number" min="0.01" step="0.01" placeholder="$ 0,00">
-  </div>
-  <div class="field">
-   <label data-pt="Descrição (opcional)" data-es="Descripción (opcional)">Descrição (opcional)</label>
-   <input id="chargeDescription" placeholder="Ex.: Compra de produto">
-  </div>
-
-  <h3 data-pt="Forma de pagamento" data-es="Método de pago">Forma de pagamento</h3>
-
-  <label class="method-option">
-   <input type="radio" name="paymentMethod" value="pix" checked>
-   <span class="method-icon">🔑</span>
-   <span><strong>Chave Pix</strong><small data-pt="Compartilhe sua chave com o cliente" data-es="Comparte tu clave con el cliente">Compartilhe sua chave com o cliente</small></span>
-  </label>
-
-  <label class="method-option">
-   <input type="radio" name="paymentMethod" value="boleto">
-   <span class="method-icon">▤</span>
-   <span><strong data-pt="Boleto" data-es="Boleta">Boleto</strong><small data-pt="Gerar boleto demonstrativo" data-es="Generar boleta demostrativa">Gerar boleto demonstrativo</small></span>
-  </label>
-
-  <label class="method-option">
-   <input type="radio" name="paymentMethod" value="qr">
-   <span class="method-icon">▦</span>
-   <span><strong>QR Code</strong><small data-pt="Exibir QR Code demonstrativo" data-es="Mostrar código QR demostrativo">Exibir QR Code demonstrativo</small></span>
-  </label>
-
-  <button class="primary" onclick="continueCharge()" data-pt="Continuar →" data-es="Continuar →">Continuar →</button>
+  <div class="field"><label>Valor da cobrança · MXN</label><input id="chargeAmount" class="amount-input" type="number" min="0.01" step="0.01" placeholder="$ 0,00"></div>
+  <div class="field"><label>Descrição (opcional)</label><input id="chargeDescription" placeholder="Ex.: Compra de produto"></div>
+  <h3>Forma de pagamento</h3>
+  <label class="method-option"><input type="radio" name="paymentMethod" value="pix" checked><span class="method-icon">🔑</span><span><strong>Chave Pix</strong><small>Compartilhe sua chave com o cliente</small></span></label>
+  <label class="method-option"><input type="radio" name="paymentMethod" value="boleto"><span class="method-icon">▤</span><span><strong>Boleto</strong><small>Gerar boleto demonstrativo</small></span></label>
+  <label class="method-option"><input type="radio" name="paymentMethod" value="qr"><span class="method-icon">▦</span><span><strong>QR Code</strong><small>Exibir QR Code demonstrativo</small></span></label>
+  <button class="primary" onclick="continueCharge()">Continuar →</button>
  </div>
 
  <div class="card step" id="chargeStep2">
   <button class="secondary" onclick="backCharge()">← Voltar</button>
   <div id="paymentDetails"></div>
  </div>
-
  <div class="card step" id="chargeStep3">
   <button class="secondary" onclick="backCharge()">← Voltar</button>
   <div id="chargeResult"></div>
@@ -295,13 +320,12 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
 </section>
 
 <section class="page" id="settings">
- <h2 class="page-heading" data-pt="Configurações" data-es="Configuración">Configurações</h2>
- <p class="description" data-pt="Gerencie sua conta e preferências." data-es="Administra tu cuenta y preferencias.">Gerencie sua conta e preferências.</p>
+ <h2 class="page-heading">Configurações</h2>
+ <p class="description">Gerencie sua conta e preferências.</p>
 
  <div class="card">
-  <h3 data-pt="Idioma do sistema" data-es="Idioma del sistema">Idioma do sistema</h3>
-  <div class="field">
-   <label data-pt="Escolha o idioma" data-es="Selecciona el idioma">Escolha o idioma</label>
+  <h3>Idioma do sistema</h3>
+  <div class="field"><label>Escolha o idioma</label>
    <select id="languageSelect" onchange="changeLanguage(this.value)">
     <option value="pt">Português</option>
     <option value="es">Español</option>
@@ -313,20 +337,23 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
   <h3>Minha conta</h3>
   <div class="profile-card" id="settingsProfile"></div>
   <button class="secondary" style="width:100%;margin-top:17px" onclick="editProfile()">Editar perfil</button>
-  <button class="secondary" style="width:100%;margin-top:10px;color:var(--red)" onclick="deleteProfile()">Apagar perfil</button>
+  <button class="secondary" style="width:100%;margin-top:10px;color:var(--red)" onclick="deleteProfile()">Apagar perfil local</button>
+  <button class="primary" style="margin-top:12px" onclick="logoutPeso()">Sair da conta</button>
+  <div class="notice">Sair da conta encerra sua sessão neste aparelho. Isso não apaga sua conta de autenticação.</div>
  </div>
 
  <div class="card">
-  <h3>Segurança de acesso</h3>
-  <div class="toggle"><span>Exigir senha ao entrar</span><input id="usePassword" type="checkbox"></div>
-  <div class="toggle"><span>Exigir PIN ao entrar</span><input id="usePin" type="checkbox"></div>
-  <div class="field"><label>Senha de acesso</label><input id="accessPassword" type="password" placeholder="Nova senha"></div>
-  <div class="field"><label>PIN de acesso</label><input id="accessPin" type="password" inputmode="numeric" maxlength="8" placeholder="Novo PIN"></div>
+  <h3>Segurança adicional local</h3>
+  <div class="toggle"><span>Exigir senha ao entrar no app</span><input id="usePassword" type="checkbox"></div>
+  <div class="toggle"><span>Exigir PIN ao entrar no app</span><input id="usePin" type="checkbox"></div>
+  <div class="field"><label>Senha adicional</label><input id="accessPassword" type="password" placeholder="Nova senha"></div>
+  <div class="field"><label>PIN adicional</label><input id="accessPin" type="password" inputmode="numeric" maxlength="8" placeholder="Novo PIN"></div>
   <button class="primary" onclick="saveSecurity()">Salvar segurança</button>
+  <div class="notice">Essas opções são locais e não substituem a autenticação do Supabase.</div>
  </div>
 
  <div class="card">
-  <h3>Senha de transação</h3>
+  <h3>Senha de transação demonstrativa</h3>
   <p class="description">Obrigatória para confirmar qualquer envio demonstrativo.</p>
   <div class="field"><label>Nova senha</label><input id="transactionPassword" type="password"></div>
   <div class="field"><label>Confirmar senha</label><input id="transactionConfirm" type="password"></div>
@@ -335,7 +362,7 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
 
  <div class="card">
   <h3>Dados da demonstração</h3>
-  <button class="secondary" style="width:100%;color:var(--red)" onclick="resetDemo()">Apagar dados locais</button>
+  <button class="secondary" style="width:100%;color:var(--red)" onclick="resetDemo()">Apagar dados locais desta conta</button>
  </div>
 </section>
 
@@ -384,234 +411,694 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
   <p>Antes de entrar na sua carteira, personalize seu perfil.</p>
   <div class="card">
    <div class="avatar-preview" id="photoPreview">♙</div>
-   <label class="photo-button">
-    📷 Adicionar foto de perfil (opcional)
+   <label class="photo-button">📷 Adicionar foto de perfil (opcional)
     <input id="photoInput" type="file" accept="image/*" onchange="previewPhoto(event)">
    </label>
-   <div class="field">
-    <label>Nome de usuário *</label>
-    <input id="setupName" maxlength="40" placeholder="Como deseja ser chamado?">
-   </div>
-   <div class="field">
-    <label>E-mail (opcional)</label>
-    <input id="setupEmail" type="email" placeholder="Seu e-mail">
-   </div>
+   <div class="field"><label>Nome de usuário *</label><input id="setupName" maxlength="40" placeholder="Como deseja ser chamado?"></div>
+   <div class="field"><label>E-mail</label><input id="setupEmail" type="email" placeholder="Seu e-mail"></div>
    <button class="primary" onclick="finishSetup()">Concluir configuração →</button>
-   <p class="notice">O nome é obrigatório. A foto e o e-mail são opcionais. Você poderá editar tudo depois nas Configurações.</p>
+   <p class="notice">O nome é obrigatório. A foto é opcional. Você poderá editar seu perfil depois nas Configurações.</p>
   </div>
  </div>
 </div>
 
-<script>
-const $=id=>document.getElementById(id);
-const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const fmt=n=>'$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-let sales=read('peso3_sales',[]);
-let banks=read('peso3_banks',[]);
-let transfers=read('peso3_transfers',[]);
-let profile=read('peso3_profile',null);
-let security=read('peso3_security',{usePassword:false,usePin:false,password:'',pin:'',transactionPassword:''});
+<script>
+/* ==========================================
+   CONEXÃO SUPABASE
+========================================== */
+
+const PESO_SUPABASE_URL =
+ "https://xrpkeacgxwvmkgxhhkjq.supabase.co";
+
+const PESO_SUPABASE_KEY =
+ "sb_publishable_adAPG_tBEdrwNwBzFQON2w_qcvBEYkU";
+
+const sbClient = window.supabase.createClient(
+ PESO_SUPABASE_URL,
+ PESO_SUPABASE_KEY
+);
+
+let currentUser = null;
+let authMode = "login";
+let activeUserId = null;
+
+/* ==========================================
+   FUNÇÕES BÁSICAS
+========================================== */
+
+const $=id=>document.getElementById(id);
+
+function accountKey(key){
+ return activeUserId
+  ? "peso3_user_"+activeUserId+"_"+key
+  : "peso3_"+key;
+}
+
+const read=(key,defaultValue)=>{
+ try{
+  return JSON.parse(localStorage.getItem(accountKey(key))) ?? defaultValue;
+ }catch{
+  return defaultValue;
+ }
+};
+
+const save=(key,value)=>{
+ localStorage.setItem(accountKey(key),JSON.stringify(value));
+};
+
+const fmt=n=>'$ '+Number(n||0).toLocaleString('pt-BR',{
+ minimumFractionDigits:2,
+ maximumFractionDigits:2
+});
+
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+let sales=[];
+let banks=[];
+let transfers=[];
+let profile=null;
+let security={
+ usePassword:false,
+ usePin:false,
+ password:'',
+ pin:'',
+ transactionPassword:''
+};
+
 let currentCharge=null;
 let showBalance=true;
 let pendingTransfer=null;
 let newPhoto='';
-let language=read('peso3_language','pt');
+let editedPhoto=null;
+let language='pt';
 
-function changeLanguage(lang){
- language=lang;
- save('peso3_language',lang);
- document.documentElement.lang=lang==='es'?'es':'pt-BR';
+/* ==========================================
+   AUTENTICAÇÃO
+========================================== */
 
- document.querySelectorAll('[data-pt][data-es]').forEach(el=>{
-  el.textContent=el.dataset[lang];
- });
+function authMessage(message){
+ $("authMessage").textContent=message;
+}
 
- $('languageSelect').value=lang;
+function switchAuthMode(){
+ authMode=authMode==="login"?"signup":"login";
 
- if(lang==='es'){
-  $('greeting').textContent='¡Hola, '+(profile?.name?.split(' ')[0]||'bienvenido')+'! 👋';
- }else{
-  $('greeting').textContent='Olá, '+(profile?.name?.split(' ')[0]||'bem-vindo')+'! 👋';
+ $("authTitle").textContent=
+  authMode==="login"?"Bem-vindo!":"Crie sua conta";
+
+ $("authSubtitle").textContent=
+  authMode==="login"
+  ?"Entre na sua conta para acessar sua carteira demonstrativa."
+  :"Preencha seus dados para criar sua conta no Peso Mexicano.";
+
+ $("authNameField").style.display=
+  authMode==="signup"?"block":"none";
+
+ $("authMainButton").textContent=
+  authMode==="login"?"Entrar":"Criar minha conta";
+
+ $("authSwitchButton").textContent=
+  authMode==="login"?"Criar uma conta":"Já tenho uma conta";
+
+ $("authPassword").autocomplete=
+  authMode==="login"?"current-password":"new-password";
+
+ authMessage("");
+}
+
+async function submitAuth(){
+ const email=$("authEmail").value.trim();
+ const password=$("authPassword").value;
+ const name=$("authName").value.trim();
+
+ if(!email||!password){
+  authMessage("Preencha seu e-mail e sua senha.");
+  return;
+ }
+
+ if(authMode==="signup"&&!name){
+  authMessage("Digite seu nome.");
+  return;
+ }
+
+ if(authMode==="signup"&&password.length<6){
+  authMessage("A senha precisa ter pelo menos 6 caracteres.");
+  return;
+ }
+
+ $("authMainButton").disabled=true;
+ authMessage(authMode==="login"?"Entrando...":"Criando sua conta...");
+
+ try{
+  if(authMode==="signup"){
+   const {data,error}=await sbClient.auth.signUp({
+    email,
+    password,
+    options:{
+     data:{display_name:name}
+    }
+   });
+
+   if(error)throw error;
+
+   if(data.session&&data.user){
+    await openUserAccount(data.user);
+   }else{
+    authMessage(
+     "Conta criada! Confira seu e-mail para confirmar o cadastro. Depois volte e entre na sua conta."
+    );
+   }
+
+  }else{
+   const {data,error}=await sbClient.auth.signInWithPassword({
+    email,
+    password
+   });
+
+   if(error)throw error;
+
+   await openUserAccount(data.user);
+  }
+
+ }catch(error){
+  authMessage(error.message||"Não foi possível concluir a operação.");
+ }finally{
+  $("authMainButton").disabled=false;
  }
 }
 
-function go(id){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- $(id).classList.add('active');
- document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
- $('menuOverlay').classList.remove('open');
- refresh();
- window.scrollTo({top:0,behavior:'smooth'});
+/* ==========================================
+   PERFIL NO SUPABASE
+========================================== */
+
+async function prepareUser(user){
+ const {data,error}=await sbClient
+  .from("profiles")
+  .select("id,display_name")
+  .eq("id",user.id)
+  .maybeSingle();
+
+ if(error)throw error;
+
+ if(data){
+  return data;
+ }
+
+ const displayName=
+  user.user_metadata?.display_name||
+  user.email?.split("@")[0]||
+  "Usuário";
+
+ const {data:created,error:insertError}=await sbClient
+  .from("profiles")
+  .insert({
+   id:user.id,
+   display_name:displayName
+  })
+  .select("id,display_name")
+  .single();
+
+ if(insertError)throw insertError;
+
+ return created;
 }
 
-function toggleMenu(){$('menuOverlay').classList.toggle('open')}
+function loadAccountData(){
+ sales=read("sales",[]);
+ banks=read("banks",[]);
+ transfers=read("transfers",[]);
+ profile=read("profile",null);
+
+ security=read("security",{
+  usePassword:false,
+  usePin:false,
+  password:'',
+  pin:'',
+  transactionPassword:''
+ });
+
+ language=read("language","pt");
+
+ if(!Array.isArray(sales))sales=[];
+ if(!Array.isArray(banks))banks=[];
+ if(!Array.isArray(transfers))transfers=[];
+}
+
+async function openUserAccount(user){
+ currentUser=user;
+ activeUserId=user.id;
+
+ const databaseProfile=await prepareUser(user);
+
+ loadAccountData();
+
+ if(!profile?.name){
+  $("setupName").value=
+   databaseProfile.display_name||
+   user.user_metadata?.display_name||
+   "";
+
+  $("setupEmail").value=user.email||"";
+
+  $("setupScreen").classList.add("open");
+  $("app").style.display="none";
+  $("authScreen").classList.remove("open");
+ }else{
+  $("setupScreen").classList.remove("open");
+  $("authScreen").classList.remove("open");
+  $("app").style.display="block";
+  refresh();
+  changeLanguage(language);
+ }
+
+ $("authLoading").style.display="none";
+}
+
+/* ==========================================
+   INICIALIZAÇÃO E SESSÃO
+========================================== */
+
+async function iniciarPesoMexicano(){
+ try{
+  const {data,error}=await sbClient.auth.getSession();
+
+  if(error)throw error;
+
+  if(data.session?.user){
+   await openUserAccount(data.session.user);
+  }else{
+   $("authLoading").style.display="none";
+   $("authScreen").classList.add("open");
+  }
+
+ }catch(error){
+  $("authLoading").style.display="none";
+  $("authScreen").classList.add("open");
+  authMessage("Erro de conexão: "+error.message);
+ }
+}
+
+/* Atualiza a interface quando a sessão muda */
+sbClient.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  activeUserId=null;
+  $("app").style.display="none";
+  $("setupScreen").classList.remove("open");
+  $("authScreen").classList.add("open");
+ }
+});
+
+/* ==========================================
+   SAIR DA CONTA
+========================================== */
+
+async function logoutPeso(){
+ if(!confirm("Deseja realmente sair da sua conta?"))return;
+
+ const {error}=await sbClient.auth.signOut();
+
+ if(error){
+  alert("Não foi possível sair: "+error.message);
+  return;
+ }
+
+ currentUser=null;
+ activeUserId=null;
+ location.reload();
+}
+
+/* ==========================================
+   IDIOMA
+========================================== */
+
+function changeLanguage(lang){
+ language=lang;
+ save("language",lang);
+
+ document.documentElement.lang=lang==="es"?"es":"pt-BR";
+
+ document.querySelectorAll("[data-pt][data-es]").forEach(el=>{
+  el.textContent=el.dataset[lang];
+ });
+
+ $("languageSelect").value=lang;
+
+ refreshGreeting();
+}
+
+function refreshGreeting(){
+ const firstName=profile?.name?.split(" ")[0]||"bem-vindo";
+
+ $("greeting").textContent=language==="es"
+  ?"¡Hola, "+firstName+"! 👋"
+  :"Olá, "+firstName+"! 👋";
+}
+
+/* ==========================================
+   NAVEGAÇÃO
+========================================== */
+
+function go(id){
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.remove("active");
+ });
+
+ $(id).classList.add("active");
+
+ document.querySelectorAll(".bottom-nav button").forEach(button=>{
+  button.classList.toggle("active",button.dataset.page===id);
+ });
+
+ $("menuOverlay").classList.remove("open");
+
+ refresh();
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function toggleMenu(){
+ $("menuOverlay").classList.toggle("open");
+}
 
 function toggleBalance(){
  showBalance=!showBalance;
- $('balance').textContent=showBalance?fmt(balance()):'••••••';
+ $("balance").textContent=showBalance?fmt(balance()):"••••••";
 }
 
-function notify(){alert('Você não tem notificações nesta demonstração.')}
+function notify(){
+ alert("Você não tem notificações nesta demonstração.");
+}
 
-function totalReceived(){return sales.reduce((a,x)=>a+x.amount,0)}
-function totalSent(){return transfers.reduce((a,x)=>a+x.amount,0)}
-function balance(){return totalReceived()}
+/* ==========================================
+   DADOS DA CARTEIRA
+========================================== */
+
+function totalReceived(){
+ return sales.reduce((a,x)=>a+Number(x.amount||0),0);
+}
+
+function totalSent(){
+ return transfers.reduce((a,x)=>a+Number(x.amount||0),0);
+}
+
+function balance(){
+ return totalReceived();
+}
 
 function updateAvatar(){
- const img=$('headerAvatar');
- if(profile?.photo){img.src=profile.photo;img.style.display='block'}
- else img.style.display='none';
+ const img=$("headerAvatar");
+
+ if(profile?.photo){
+  img.src=profile.photo;
+  img.style.display="block";
+ }else{
+  img.style.display="none";
+ }
 }
 
 function refresh(){
+ if(!currentUser)return;
+
  const received=totalReceived();
 
- $('balance').textContent=showBalance?fmt(balance()):'••••••';
- $('walletBalance').textContent=fmt(balance());
- $('walletIn').textContent=fmt(received);
- $('walletOut').textContent=fmt(totalSent());
- $('reportIn').textContent=fmt(received);
- $('reportSales').textContent=sales.length;
- $('reportTransfers').textContent=transfers.length;
- $('reportBanks').textContent=banks.length;
+ $("balance").textContent=showBalance?fmt(balance()):"••••••";
+ $("walletBalance").textContent=fmt(balance());
+ $("walletIn").textContent=fmt(received);
+ $("walletOut").textContent=fmt(totalSent());
 
- $('greeting').textContent=language==='es'
-  ?'¡Hola, '+(profile?.name?.split(' ')[0]||'bienvenido')+'! 👋'
-  :'Olá, '+(profile?.name?.split(' ')[0]||'bem-vindo')+'! 👋';
+ $("reportIn").textContent=fmt(received);
+ $("reportSales").textContent=sales.length;
+ $("reportTransfers").textContent=transfers.length;
+ $("reportBanks").textContent=banks.length;
 
+ refreshGreeting();
  updateAvatar();
 
  const combined=[
-  ...sales.map(x=>({...x,type:x.description||'Recebimento',symbol:'↙',positive:true})),
-  ...transfers.map(x=>({...x,type:'Envio para '+x.recipient,symbol:'↗',positive:false}))
+  ...sales.map(x=>({
+   ...x,
+   type:x.description||"Recebimento",
+   symbol:"↙",
+   positive:true
+  })),
+  ...transfers.map(x=>({
+   ...x,
+   type:"Envio para "+x.recipient,
+   symbol:"↗",
+   positive:false
+  }))
  ].sort((a,b)=>b.id-a.id);
 
- const html=combined.length?combined.slice(0,12).map(x=>`
- <div class="transaction">
-  <div class="tx-icon">${x.symbol}</div>
-  <div class="tx-info"><strong>${safe(x.type)}</strong><small>${safe(x.date)}</small></div>
-  <div class="tx-value ${x.positive?'positive':'negative'}">${x.positive?'+':'−'}${fmt(x.amount)}</div>
- </div>`).join(''):'<div class="empty">Nenhuma movimentação registrada ainda.</div>';
+ const html=combined.length
+ ?combined.slice(0,12).map(x=>`
+  <div class="transaction">
+   <div class="tx-icon">${x.symbol}</div>
+   <div class="tx-info">
+    <strong>${safe(x.type)}</strong>
+    <small>${safe(x.date)}</small>
+   </div>
+   <div class="tx-value ${x.positive?"positive":"negative"}">
+    ${x.positive?"+":"−"}${fmt(x.amount)}
+   </div>
+  </div>
+ `).join("")
+ :'<div class="empty">Nenhuma movimentação registrada ainda.</div>';
 
- $('homeTransactions').innerHTML=html;
- $('historyList').innerHTML=html;
+ $("homeTransactions").innerHTML=html;
+ $("historyList").innerHTML=html;
 
- $('salesList').innerHTML=sales.length?sales.map(x=>`
- <div class="transaction">
-  <div class="tx-icon">↙</div>
-  <div class="tx-info"><strong>${safe(x.description||'Cobrança recebida')}</strong><small>${safe(x.date)}</small></div>
-  <b class="positive">+${fmt(x.amount)}</b>
- </div>`).join(''):'<div class="empty">Nenhuma venda registrada.</div>';
+ $("salesList").innerHTML=sales.length
+ ?sales.map(x=>`
+  <div class="transaction">
+   <div class="tx-icon">↙</div>
+   <div class="tx-info">
+    <strong>${safe(x.description||"Cobrança recebida")}</strong>
+    <small>${safe(x.date)}</small>
+   </div>
+   <b class="positive">+${fmt(x.amount)}</b>
+  </div>
+ `).join("")
+ :'<div class="empty">Nenhuma venda registrada.</div>';
 
- $('bankList').innerHTML=banks.length?banks.map(b=>`
- <div class="transaction">
-  <div class="tx-icon">▣</div>
-  <div class="tx-info"><strong>${safe(b.name)}</strong><small>${safe(b.owner)} · ${safe(b.number)}</small></div>
-  <button class="secondary" onclick="removeBank(${b.id})">Remover</button>
- </div>`).join(''):'<div class="empty">Nenhuma conta cadastrada.</div>';
+ $("bankList").innerHTML=banks.length
+ ?banks.map(b=>`
+  <div class="transaction">
+   <div class="tx-icon">▣</div>
+   <div class="tx-info">
+    <strong>${safe(b.name)}</strong>
+    <small>${safe(b.owner)} · ${safe(b.number)}</small>
+   </div>
+   <button class="secondary" onclick="removeBank(${b.id})">Remover</button>
+  </div>
+ `).join("")
+ :'<div class="empty">Nenhuma conta cadastrada.</div>';
 
- $('sourceBank').innerHTML='<option value="">Selecione</option>'+banks.map(b=>`<option value="${b.id}">${safe(b.name)} — ${safe(b.owner)}</option>`).join('');
+ $("sourceBank").innerHTML=
+  '<option value="">Selecione</option>'+
+  banks.map(b=>`
+   <option value="${b.id}">
+    ${safe(b.name)} — ${safe(b.owner)}
+   </option>
+  `).join("");
 
- $('settingsProfile').innerHTML=`
- ${profile?.photo?`<img src="${profile.photo}" alt="Foto de perfil">`:'<div class="no-photo">♙</div>'}
- <div><strong>${safe(profile?.name)}</strong><br><small>${safe(profile?.email||'Sem e-mail cadastrado')}</small></div>`;
+ $("settingsProfile").innerHTML=`
+  ${profile?.photo
+   ?`<img src="${profile.photo}" alt="Foto de perfil">`
+   :'<div class="no-photo">♙</div>'}
+  <div>
+   <strong>${safe(profile?.name)}</strong><br>
+   <small>${safe(profile?.email||"Sem e-mail cadastrado")}</small>
+  </div>
+ `;
+
+ $("usePassword").checked=security.usePassword;
+ $("usePin").checked=security.usePin;
+ $("languageSelect").value=language;
 }
+
+/* ==========================================
+   CONFIGURAÇÃO DO PERFIL
+========================================== */
 
 function previewPhoto(event){
  const file=event.target.files?.[0];
  if(!file)return;
- if(!file.type.startsWith('image/'))return alert('Escolha um arquivo de imagem.');
- if(file.size>3*1024*1024)return alert('A imagem deve ter até 3 MB.');
+
+ if(!file.type.startsWith("image/")){
+  return alert("Escolha um arquivo de imagem.");
+ }
+
+ if(file.size>3*1024*1024){
+  return alert("A imagem deve ter até 3 MB.");
+ }
 
  const reader=new FileReader();
+
  reader.onload=()=>{
   newPhoto=reader.result;
-  $('photoPreview').innerHTML=`<img src="${newPhoto}" alt="Prévia da foto">`;
+  $("photoPreview").innerHTML=
+   `<img src="${newPhoto}" alt="Prévia da foto">`;
  };
+
  reader.readAsDataURL(file);
 }
 
-function finishSetup(){
- const name=$('setupName').value.trim();
- const email=$('setupEmail').value.trim();
+async function finishSetup(){
+ const name=$("setupName").value.trim();
+ const email=$("setupEmail").value.trim();
 
- if(!name)return alert('Digite seu nome para continuar.');
- if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('Confira o formato do e-mail.');
+ if(!name)return alert("Digite seu nome para continuar.");
 
- profile={name,email,photo:newPhoto||''};
- save('peso3_profile',profile);
- $('setupScreen').classList.remove('open');
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  return alert("Confira o formato do e-mail.");
+ }
+
+ profile={
+  name,
+  email:email||currentUser.email||"",
+  photo:newPhoto||""
+ };
+
+ save("profile",profile);
+
+ const {error}=await sbClient
+  .from("profiles")
+  .upsert({
+   id:currentUser.id,
+   display_name:name
+  });
+
+ if(error){
+  alert("O perfil foi salvo neste aparelho, mas houve um erro ao atualizar o banco: "+error.message);
+ }
+
+ $("setupScreen").classList.remove("open");
+ $("app").style.display="block";
+
  refresh();
 }
 
-function editProfile(){
- $('modalContent').innerHTML=`
- <h2>Editar perfil</h2>
- <div class="avatar-preview" id="editPhotoPreview">${profile.photo?`<img src="${profile.photo}" alt="Foto">`:'♙'}</div>
- <label class="photo-button">📷 Alterar foto
-  <input id="editPhotoInput" type="file" accept="image/*" onchange="previewEditPhoto(event)">
- </label>
- <div class="field"><label>Nome</label><input id="editName" value="${safe(profile.name)}" maxlength="40"></div>
- <div class="field"><label>E-mail</label><input id="editEmail" type="email" value="${safe(profile.email||'')}"></div>
- <button class="primary" onclick="saveEditedProfile()">Salvar alterações</button>`;
- $('modalBg').classList.add('open');
-}
+/* ==========================================
+   EDITAR PERFIL
+========================================== */
 
-let editedPhoto=null;
+function editProfile(){
+ editedPhoto=null;
+
+ $("modalContent").innerHTML=`
+  <h2>Editar perfil</h2>
+  <div class="avatar-preview" id="editPhotoPreview">
+   ${profile.photo
+    ?`<img src="${profile.photo}" alt="Foto">`
+    :"♙"}
+  </div>
+
+  <label class="photo-button">
+   📷 Alterar foto
+   <input id="editPhotoInput" type="file" accept="image/*" onchange="previewEditPhoto(event)">
+  </label>
+
+  <div class="field">
+   <label>Nome</label>
+   <input id="editName" value="${safe(profile.name)}" maxlength="40">
+  </div>
+
+  <div class="field">
+   <label>E-mail</label>
+   <input id="editEmail" type="email" value="${safe(profile.email||"")}">
+  </div>
+
+  <button class="primary" onclick="saveEditedProfile()">Salvar alterações</button>
+ `;
+
+ $("modalBg").classList.add("open");
+}
 
 function previewEditPhoto(event){
  const file=event.target.files?.[0];
  if(!file)return;
- if(!file.type.startsWith('image/'))return alert('Escolha uma imagem.');
- if(file.size>3*1024*1024)return alert('A imagem deve ter até 3 MB.');
+
+ if(!file.type.startsWith("image/")){
+  return alert("Escolha uma imagem.");
+ }
+
+ if(file.size>3*1024*1024){
+  return alert("A imagem deve ter até 3 MB.");
+ }
 
  const reader=new FileReader();
+
  reader.onload=()=>{
   editedPhoto=reader.result;
-  $('editPhotoPreview').innerHTML=`<img src="${editedPhoto}" alt="Prévia">`;
+  $("editPhotoPreview").innerHTML=
+   `<img src="${editedPhoto}" alt="Prévia">`;
  };
+
  reader.readAsDataURL(file);
 }
 
-function saveEditedProfile(){
- const name=$('editName').value.trim();
- const email=$('editEmail').value.trim();
+async function saveEditedProfile(){
+ const name=$("editName").value.trim();
+ const email=$("editEmail").value.trim();
 
- if(!name)return alert('O nome é obrigatório.');
- if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('Confira o e-mail.');
+ if(!name)return alert("O nome é obrigatório.");
 
- profile={...profile,name,email,photo:editedPhoto??profile.photo};
- save('peso3_profile',profile);
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  return alert("Confira o e-mail.");
+ }
+
+ profile={
+  ...profile,
+  name,
+  email,
+  photo:editedPhoto??profile.photo
+ };
+
+ save("profile",profile);
+
+ const {error}=await sbClient
+  .from("profiles")
+  .upsert({
+   id:currentUser.id,
+   display_name:name
+  });
+
+ if(error){
+  alert("Perfil salvo localmente, mas não foi possível atualizar o banco: "+error.message);
+ }
+
  editedPhoto=null;
  closeModal();
  refresh();
 }
 
 function deleteProfile(){
- if(!confirm('Apagar seu perfil? Na próxima entrada será necessário configurar novamente.'))return;
- localStorage.removeItem('peso3_profile');
- profile=null;
- location.reload();
+ alert("Para proteger sua conta, esta versão não apaga o usuário do Supabase. Você pode sair da conta ou editar seu perfil nas configurações.");
 }
 
-/* SISTEMA DE COBRANÇA */
+/* ==========================================
+   SISTEMA DE COBRANÇA
+========================================== */
 
 function showChargeStep(step){
- ['chargeStep1','chargeStep2','chargeStep3'].forEach((id,index)=>{
-  $(id).classList.toggle('active',index===step-1);
+ ["chargeStep1","chargeStep2","chargeStep3"].forEach((id,index)=>{
+  $(id).classList.toggle("active",index===step-1);
  });
 }
 
 function continueCharge(){
- const amount=Number($('chargeAmount').value);
- const description=$('chargeDescription').value.trim();
+ const amount=Number($("chargeAmount").value);
+ const description=$("chargeDescription").value.trim();
  const method=document.querySelector('input[name="paymentMethod"]:checked')?.value;
 
  if(!Number.isFinite(amount)||amount<=0){
-  alert('Informe um valor válido.');
+  alert("Informe um valor válido.");
   return;
  }
 
@@ -620,129 +1107,137 @@ function continueCharge(){
   amount,
   description,
   method,
-  status:'Pendente',
+  status:"Pendente",
   date:new Date().toLocaleString()
  };
 
- if(method==='pix')showPixForm();
- if(method==='boleto')showBoleto();
- if(method==='qr')showQRCode();
+ if(method==="pix")showPixForm();
+ if(method==="boleto")showBoleto();
+ if(method==="qr")showQRCode();
 
  showChargeStep(2);
 }
 
 function showPixForm(){
- $('paymentDetails').innerHTML=`
- <h2>🔑 Receber por chave Pix</h2>
- <p class="description">Informe os dados da chave que receberá o pagamento.</p>
- <div class="notice">Esta é uma demonstração. O sistema não consulta bancos nem confirma pagamentos.</div>
- <div class="field">
-  <label>Nome do titular</label>
-  <input id="pixOwner" placeholder="Nome de quem vai receber">
- </div>
- <div class="field">
-  <label>Tipo de chave</label>
-  <select id="pixType">
-   <option value="CPF/CNPJ">CPF/CNPJ</option>
-   <option value="E-mail">E-mail</option>
-   <option value="Telefone">Telefone</option>
-   <option value="Chave aleatória">Chave aleatória</option>
-  </select>
- </div>
- <div class="field">
-  <label>Chave Pix</label>
-  <input id="pixKey" placeholder="Digite sua chave Pix">
- </div>
- <button class="primary" onclick="finishPix()">Continuar →</button>`;
+ $("paymentDetails").innerHTML=`
+  <h2>🔑 Receber por chave Pix</h2>
+  <p class="description">Informe os dados da chave que receberá o pagamento.</p>
+  <div class="notice">Esta é uma demonstração. O sistema não consulta bancos nem confirma pagamentos.</div>
+  <div class="field"><label>Nome do titular</label><input id="pixOwner" placeholder="Nome de quem vai receber"></div>
+  <div class="field"><label>Tipo de chave</label>
+   <select id="pixType">
+    <option value="CPF/CNPJ">CPF/CNPJ</option>
+    <option value="E-mail">E-mail</option>
+    <option value="Telefone">Telefone</option>
+    <option value="Chave aleatória">Chave aleatória</option>
+   </select>
+  </div>
+  <div class="field"><label>Chave Pix</label><input id="pixKey" placeholder="Digite sua chave Pix"></div>
+  <button class="primary" onclick="finishPix()">Continuar →</button>
+ `;
 }
 
 function finishPix(){
- const owner=$('pixOwner').value.trim();
- const type=$('pixType').value;
- const key=$('pixKey').value.trim();
+ const owner=$("pixOwner").value.trim();
+ const type=$("pixType").value;
+ const key=$("pixKey").value.trim();
 
  if(!owner||!key){
-  alert('Preencha o nome do titular e a chave Pix.');
+  alert("Preencha o nome do titular e a chave Pix.");
   return;
  }
 
  currentCharge.pix={owner,type,key};
 
- $('chargeResult').innerHTML=`
- <div style="text-align:center">
-  <div style="font-size:42px;color:var(--green)">✓</div>
-  <h2>Cobrança preparada</h2>
-  <p class="description">Compartilhe os dados com o cliente.</p>
- </div>
- <div class="code-box">
-  <strong>Valor:</strong> ${fmt(currentCharge.amount)} MXN<br><br>
-  <strong>Titular:</strong> ${safe(owner)}<br><br>
-  <strong>Tipo de chave:</strong> ${safe(type)}<br><br>
-  <strong>Chave Pix:</strong> ${safe(key)}
- </div>
- <div class="notice">O cliente deverá conferir os dados no aplicativo do banco. Esta demonstração não confirma o recebimento.</div>
- <button class="primary" onclick="sharePix()">Compartilhar pelo WhatsApp</button>
- <button class="secondary" style="width:100%;margin-top:10px" onclick="copyPix()">Copiar dados</button>
- <button class="secondary" style="width:100%;margin-top:10px" onclick="newCharge()">Criar outra cobrança</button>`;
+ $("chargeResult").innerHTML=`
+  <div style="text-align:center">
+   <div style="font-size:42px;color:var(--green)">✓</div>
+   <h2>Cobrança preparada</h2>
+   <p class="description">Compartilhe os dados com o cliente.</p>
+  </div>
+  <div class="code-box">
+   <strong>Valor:</strong> ${fmt(currentCharge.amount)} MXN<br><br>
+   <strong>Titular:</strong> ${safe(owner)}<br><br>
+   <strong>Tipo de chave:</strong> ${safe(type)}<br><br>
+   <strong>Chave Pix:</strong> ${safe(key)}
+  </div>
+  <div class="notice">O cliente deverá conferir os dados no aplicativo do banco. Esta demonstração não confirma o recebimento.</div>
+  <button class="primary" onclick="sharePix()">Compartilhar pelo WhatsApp</button>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="copyPix()">Copiar dados</button>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="newCharge()">Criar outra cobrança</button>
+ `;
 
  showChargeStep(3);
 }
 
 function sharePix(){
  const p=currentCharge.pix;
- const msg=`Cobrança demonstrativa\nValor: ${fmt(currentCharge.amount)} MXN\nTitular: ${p.owner}\nTipo de chave: ${p.type}\nChave Pix: ${p.key}\n\nConfira os dados antes de realizar qualquer pagamento.`;
- window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+ const msg=`Cobrança demonstrativa
+Valor: ${fmt(currentCharge.amount)} MXN
+Titular: ${p.owner}
+Tipo de chave: ${p.type}
+Chave Pix: ${p.key}
+
+Confira os dados antes de realizar qualquer pagamento.`;
+
+ window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
 }
 
 function copyPix(){
  const p=currentCharge.pix;
- const msg=`Valor: ${fmt(currentCharge.amount)} MXN\nTitular: ${p.owner}\nTipo: ${p.type}\nChave Pix: ${p.key}`;
- copyText(msg);
+ copyText(`Valor: ${fmt(currentCharge.amount)} MXN\nTitular: ${p.owner}\nTipo: ${p.type}\nChave Pix: ${p.key}`);
 }
 
 function showBoleto(){
- const fakeNumber='DEMO-'+String(currentCharge.id).slice(-10)+'-'+Math.floor(Math.random()*9000+1000);
+ const fakeNumber="DEMO-"+String(currentCharge.id).slice(-10)+"-"+Math.floor(Math.random()*9000+1000);
  currentCharge.boletoNumber=fakeNumber;
 
- $('paymentDetails').innerHTML=`
- <h2>▤ Boleto demonstrativo</h2>
- <p class="description">Resumo da cobrança que será compartilhada com o cliente.</p>
- <div class="notice">Este não é um boleto bancário válido. Não possui registro, código de barras bancário ou possibilidade de pagamento.</div>
- <div class="code-box">
-  <strong>Beneficiário:</strong> ${safe(profile?.name||'Usuário')}<br><br>
-  <strong>Valor:</strong> ${fmt(currentCharge.amount)} MXN<br><br>
-  <strong>Referência demonstrativa:</strong><br>${fakeNumber}<br><br>
-  <strong>Status:</strong> Aguardando
- </div>
- <button class="primary" onclick="shareBoleto()">Compartilhar pelo WhatsApp</button>
- <button class="secondary" style="width:100%;margin-top:10px" onclick="newCharge()">Criar outra cobrança</button>`;
+ $("paymentDetails").innerHTML=`
+  <h2>▤ Boleto demonstrativo</h2>
+  <p class="description">Resumo da cobrança que será compartilhada com o cliente.</p>
+  <div class="notice">Este não é um boleto bancário válido. Não possui registro, código de barras bancário ou possibilidade de pagamento.</div>
+  <div class="code-box">
+   <strong>Beneficiário:</strong> ${safe(profile?.name||"Usuário")}<br><br>
+   <strong>Valor:</strong> ${fmt(currentCharge.amount)} MXN<br><br>
+   <strong>Referência demonstrativa:</strong><br>${fakeNumber}<br><br>
+   <strong>Status:</strong> Aguardando
+  </div>
+  <button class="primary" onclick="shareBoleto()">Compartilhar pelo WhatsApp</button>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="newCharge()">Criar outra cobrança</button>
+ `;
 }
 
 function shareBoleto(){
- const msg=`Cobrança demonstrativa\nValor: ${fmt(currentCharge.amount)} MXN\nReferência: ${currentCharge.boletoNumber}\n\nAtenção: esta é apenas uma demonstração, não é um boleto bancário válido.`;
- window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+ const msg=`Cobrança demonstrativa
+Valor: ${fmt(currentCharge.amount)} MXN
+Referência: ${currentCharge.boletoNumber}
+
+Atenção: esta é apenas uma demonstração, não é um boleto bancário válido.`;
+
+ window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
 }
 
 function showQRCode(){
  const content=`PESO-MEXICANO-DEMO|ID:${currentCharge.id}|VALOR:${currentCharge.amount}|MOEDA:MXN`;
- const url='https://api.qrserver.com/v1/create-qr-code/?size=250x250&data='+encodeURIComponent(content);
+ const url="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data="+encodeURIComponent(content);
 
- $('paymentDetails').innerHTML=`
- <h2 style="text-align:center">▦ QR Code</h2>
- <p class="description" style="text-align:center">Código QR demonstrativo da cobrança.</p>
- <div style="text-align:center">
-  <img class="qr-image" src="${url}" alt="QR Code demonstrativo">
-  <h2>${fmt(currentCharge.amount)} MXN</h2>
-  <span class="tag">Cobrança demonstrativa</span>
- </div>
- <div class="notice">Este QR Code contém apenas informações de demonstração. Não é um QR Code Pix e não realiza pagamentos.</div>
- <button class="primary" onclick="shareQR()">Compartilhar pelo WhatsApp</button>
- <button class="secondary" style="width:100%;margin-top:10px" onclick="newCharge()">Criar outra cobrança</button>`;
+ $("paymentDetails").innerHTML=`
+  <h2 style="text-align:center">▦ QR Code</h2>
+  <p class="description" style="text-align:center">Código QR demonstrativo da cobrança.</p>
+  <div style="text-align:center">
+   <img class="qr-image" src="${url}" alt="QR Code demonstrativo">
+   <h2>${fmt(currentCharge.amount)} MXN</h2>
+   <span class="tag">Cobrança demonstrativa</span>
+  </div>
+  <div class="notice">Este QR Code contém apenas informações de demonstração. Não é um QR Code Pix e não realiza pagamentos.</div>
+  <button class="primary" onclick="shareQR()">Compartilhar pelo WhatsApp</button>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="newCharge()">Criar outra cobrança</button>
+ `;
 }
 
 function shareQR(){
  const msg=`Cobrança demonstrativa de ${fmt(currentCharge.amount)} MXN.\nEste QR Code demonstrativo não realiza pagamentos reais.`;
- window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+ window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
 }
 
 function backCharge(){
@@ -751,8 +1246,8 @@ function backCharge(){
 
 function newCharge(){
  currentCharge=null;
- $('chargeAmount').value='';
- $('chargeDescription').value='';
+ $("chargeAmount").value="";
+ $("chargeDescription").value="";
  document.querySelector('input[name="paymentMethod"][value="pix"]').checked=true;
  showChargeStep(1);
 }
@@ -760,99 +1255,129 @@ function newCharge(){
 function copyText(text){
  if(navigator.clipboard){
   navigator.clipboard.writeText(text)
-   .then(()=>alert('Copiado!'))
-   .catch(()=>prompt('Copie o texto:',text));
+   .then(()=>alert("Copiado!"))
+   .catch(()=>prompt("Copie o texto:",text));
  }else{
-  prompt('Copie o texto:',text);
+  prompt("Copie o texto:",text);
  }
 }
 
-/* FIM DO SISTEMA DE COBRANÇA */
+/* ==========================================
+   BANCOS E CONTAS LOCAIS
+========================================== */
 
 function addBank(){
- const name=$('bankName').value.trim();
- const owner=$('bankOwner').value.trim();
+ const name=$("bankName").value.trim();
+ const owner=$("bankOwner").value.trim();
 
- if(!name||!owner)return alert('Informe a instituição e o titular.');
+ if(!name||!owner){
+  return alert("Informe a instituição e o titular.");
+ }
 
  banks.push({
   id:Date.now(),
   name,
   owner,
-  number:$('bankNumber').value.trim()
+  number:$("bankNumber").value.trim()
  });
 
- save('peso3_banks',banks);
- ['bankName','bankOwner','bankNumber'].forEach(id=>$(id).value='');
+ save("banks",banks);
+
+ ["bankName","bankOwner","bankNumber"].forEach(id=>{
+  $(id).value="";
+ });
+
  refresh();
 }
 
 function removeBank(id){
- if(!confirm('Remover esta conta?'))return;
+ if(!confirm("Remover esta conta?"))return;
+
  banks=banks.filter(b=>b.id!==id);
- save('peso3_banks',banks);
+ save("banks",banks);
  refresh();
 }
 
+/* ==========================================
+   TRANSFERÊNCIAS DEMONSTRATIVAS
+========================================== */
+
 function requestTransfer(){
- const recipient=$('recipient').value.trim();
- const account=$('recipientAccount').value.trim();
- const amount=Number($('transferAmount').value);
- const bankId=$('sourceBank').value;
+ const recipient=$("recipient").value.trim();
+ const account=$("recipientAccount").value.trim();
+ const amount=Number($("transferAmount").value);
+ const bankId=$("sourceBank").value;
 
  if(!recipient||!account||!Number.isFinite(amount)||amount<=0||!bankId){
-  return alert('Preencha todos os campos.');
+  return alert("Preencha todos os campos.");
  }
 
  if(!security.transactionPassword){
-  return alert('Defina primeiro uma senha de transação em Configurações.');
+  return alert("Defina primeiro uma senha de transação em Configurações.");
  }
 
  pendingTransfer={recipient,account,amount,bankId};
 
- $('modalContent').innerHTML=`
- <h2>Confirmar envio</h2>
- <p>Destinatário: <b>${safe(recipient)}</b></p>
- <p>Valor: <b>${fmt(amount)} MXN</b></p>
- <div class="field"><label>Senha de transação</label><input id="confirmPass" type="password" placeholder="Digite sua senha"></div>
- <button class="primary" onclick="confirmTransfer()">Confirmar envio demonstrativo</button>
- <div class="notice">Nenhum dinheiro será enviado.</div>`;
+ $("modalContent").innerHTML=`
+  <h2>Confirmar envio</h2>
+  <p>Destinatário: <b>${safe(recipient)}</b></p>
+  <p>Valor: <b>${fmt(amount)} MXN</b></p>
+  <div class="field">
+   <label>Senha de transação</label>
+   <input id="confirmPass" type="password" placeholder="Digite sua senha">
+  </div>
+  <button class="primary" onclick="confirmTransfer()">Confirmar envio demonstrativo</button>
+  <div class="notice">Nenhum dinheiro será enviado.</div>
+ `;
 
- $('modalBg').classList.add('open');
+ $("modalBg").classList.add("open");
 }
 
 function confirmTransfer(){
- if($('confirmPass').value!==security.transactionPassword){
-  return alert('Senha incorreta.');
+ if($("confirmPass").value!==security.transactionPassword){
+  return alert("Senha incorreta.");
  }
 
  transfers.unshift({
   ...pendingTransfer,
   id:Date.now(),
   date:new Date().toLocaleString(),
-  status:'Simulado'
+  status:"Simulado"
  });
 
- save('peso3_transfers',transfers);
+ save("transfers",transfers);
  closeModal();
  pendingTransfer=null;
 
- ['recipient','recipientAccount','transferAmount'].forEach(id=>$(id).value='');
+ ["recipient","recipientAccount","transferAmount"].forEach(id=>{
+  $(id).value="";
+ });
 
- alert('Registro demonstrativo criado. Nenhum dinheiro foi enviado.');
+ alert("Registro demonstrativo criado. Nenhum dinheiro foi enviado.");
  refresh();
 }
 
-function closeModal(){$('modalBg').classList.remove('open')}
+function closeModal(){
+ $("modalBg").classList.remove("open");
+}
+
+/* ==========================================
+   SEGURANÇA LOCAL ADICIONAL
+========================================== */
 
 function saveSecurity(){
- const usePassword=$('usePassword').checked;
- const usePin=$('usePin').checked;
- const password=$('accessPassword').value;
- const pin=$('accessPin').value;
+ const usePassword=$("usePassword").checked;
+ const usePin=$("usePin").checked;
+ const password=$("accessPassword").value;
+ const pin=$("accessPin").value;
 
- if(usePassword&&!password&&!security.password)return alert('Defina uma senha de acesso.');
- if(usePin&&!pin&&!security.pin)return alert('Defina um PIN.');
+ if(usePassword&&!password&&!security.password){
+  return alert("Defina uma senha adicional.");
+ }
+
+ if(usePin&&!pin&&!security.pin){
+  return alert("Defina um PIN.");
+ }
 
  security={
   ...security,
@@ -862,71 +1387,76 @@ function saveSecurity(){
   pin:pin||security.pin
  };
 
- save('peso3_security',security);
- alert('Configurações salvas.');
+ save("security",security);
+
+ $("accessPassword").value="";
+ $("accessPin").value="";
+
+ alert("Configurações salvas neste aparelho.");
 }
 
 function saveTransactionPassword(){
- const p=$('transactionPassword').value;
- const c=$('transactionConfirm').value;
+ const p=$("transactionPassword").value;
+ const c=$("transactionConfirm").value;
 
- if(p.length<4)return alert('Use pelo menos 4 caracteres.');
- if(p!==c)return alert('As senhas não coincidem.');
+ if(p.length<4)return alert("Use pelo menos 4 caracteres.");
+ if(p!==c)return alert("As senhas não coincidem.");
 
  security.transactionPassword=p;
- save('peso3_security',security);
+ save("security",security);
 
- $('transactionPassword').value='';
- $('transactionConfirm').value='';
+ $("transactionPassword").value="";
+ $("transactionConfirm").value="";
 
- alert('Senha de transação definida.');
+ alert("Senha de transação definida.");
 }
 
+/* ==========================================
+   EXPORTAÇÃO
+========================================== */
+
 function exportCSV(){
- const rows=[['Tipo','Data','Descrição','Valor']];
+ const rows=[["Tipo","Data","Descrição","Valor"]];
 
- sales.forEach(x=>rows.push(['Recebimento',x.date,x.description,x.amount]));
- transfers.forEach(x=>rows.push(['Envio',x.date,x.recipient,x.amount]));
+ sales.forEach(x=>rows.push(["Recebimento",x.date,x.description,x.amount]));
+ transfers.forEach(x=>rows.push(["Envio",x.date,x.recipient,x.amount]));
 
- const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+ const csv="\ufeff"+rows.map(r=>
+  r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")
+ ).join("\n");
 
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
- a.download='peso-mexicano.csv';
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{
+  type:"text/csv;charset=utf-8"
+ }));
+ a.download="peso-mexicano.csv";
  a.click();
  URL.revokeObjectURL(a.href);
 }
 
+/* ==========================================
+   APAGAR DADOS LOCAIS DA CONTA
+========================================== */
+
 function resetDemo(){
- if(!confirm('Apagar todos os dados desta demonstração?'))return;
+ if(!confirm("Apagar todos os dados locais desta conta?"))return;
 
- [
-  'peso3_sales',
-  'peso3_banks',
-  'peso3_transfers',
-  'peso3_profile',
-  'peso3_security',
-  'peso3_language'
- ].forEach(k=>localStorage.removeItem(k));
+ ["sales","banks","transfers","profile","security","language"].forEach(key=>{
+  localStorage.removeItem(accountKey(key));
+ });
 
- location.reload();
+ loadAccountData();
+ refresh();
+
+ alert("Dados locais desta conta apagados.");
 }
 
-function init(){
- $('usePassword').checked=security.usePassword;
- $('usePin').checked=security.usePin;
+/* ==========================================
+   INICIAR A APLICAÇÃO
+========================================== */
 
- $('languageSelect').value=language;
- changeLanguage(language);
+iniciarPesoMexicano();
 
- if(!profile?.name){
-  $('setupScreen').classList.add('open');
- }else{
-  refresh();
- }
-}
-
-init();
 </script>
 </body>
 </html>
