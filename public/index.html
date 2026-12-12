@@ -255,8 +255,15 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
 
 <section class="page" id="charge">
  <h2 class="page-heading">Criar cobrança</h2>
- <p class="description">Informe o valor e escolha como deseja receber.</p>
+ <p class="description">Informe quem será cobrado, o valor e escolha como deseja receber.</p>
  <div class="card step active" id="chargeStep1">
+
+  <!-- NOVO CAMPO: NOME DA PESSOA COBRADA -->
+  <div class="field">
+   <label>Nome da pessoa que será cobrada</label>
+   <input id="chargeCustomerName" type="text" maxlength="80" placeholder="Nome do cliente">
+  </div>
+
   <div class="field"><label>Valor da cobrança · MXN</label><input id="chargeAmount" class="amount-input" type="number" min="0.01" step="0.01" placeholder="$ 0,00"></div>
   <div class="field"><label>Descrição (opcional)</label><input id="chargeDescription" placeholder="Ex.: Compra de produto"></div>
   <h3>Forma de pagamento</h3>
@@ -279,12 +286,34 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
  <h2 class="page-heading">Enviar dinheiro</h2>
  <p class="description">Registre um envio fictício. A senha de transação será obrigatória.</p>
  <div class="card">
-  <div class="field"><label>Nome do destinatário</label><input id="recipient" placeholder="Quem vai receber?"></div>
-  <div class="field"><label>Identificação da conta</label><input id="recipientAccount" placeholder="Conta demonstrativa"></div>
+
+  <div class="field">
+   <label>Nome do destinatário</label>
+   <input id="recipient" maxlength="80" placeholder="Nome de quem receberia">
+  </div>
+
+  <!-- NOVOS CAMPOS: TIPO E CHAVE PIX DO DESTINATÁRIO -->
+  <div class="field">
+   <label>Tipo de chave Pix do destinatário</label>
+   <select id="recipientPixType">
+    <option value="E-mail">E-mail fictício</option>
+    <option value="Telefone">Telefone fictício</option>
+    <option value="CPF/CNPJ">CPF/CNPJ fictício</option>
+    <option value="Chave aleatória">Chave aleatória fictícia</option>
+   </select>
+  </div>
+
+  <div class="field">
+   <label>Chave Pix demonstrativa do destinatário</label>
+   <input id="recipientPixKey" maxlength="120" placeholder="Digite uma chave fictícia">
+  </div>
+
   <div class="field"><label>Valor · MXN</label><input id="transferAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div>
   <div class="field"><label>Conta de origem</label><select id="sourceBank"><option value="">Selecione</option></select></div>
   <button class="primary" onclick="requestTransfer()">Continuar →</button>
-  <div class="notice">Esta tela registra uma movimentação local demonstrativa. Para transferir saldo entre usuários do Peso Mexicano, utilize uma cobrança compartilhada por QR Code ou link.</div>
+  <div class="notice">
+   Esta tela registra uma movimentação demonstrativa local. Nenhum dinheiro é enviado e nenhuma chave é consultada. Utilize somente dados fictícios; não informe chaves Pix reais ou dados pessoais/financeiros reais.
+  </div>
  </div>
 </section>
 
@@ -340,7 +369,6 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
   </div>
  </div>
 
- <!-- CONFIGURAÇÃO DA CHAVE PIX DEMONSTRATIVA -->
  <div class="card">
   <h3>🔑 Minha chave Pix demonstrativa</h3>
   <p class="description">Cadastre uma chave fictícia para reutilizar nas cobranças demonstrativas.</p>
@@ -753,8 +781,6 @@ async function openUserAccount(user){
  loadAccountData();
 
  await loadCloudData();
-
- /* Carrega a chave Pix salva no Supabase */
  await loadPixKey();
 
  if(!profile?.name){
@@ -1109,15 +1135,53 @@ function showChargeStep(step){
  });
 }
 
+/* Monta a descrição que será armazenada no campo já existente
+   da tabela payment_requests, sem exigir alteração no banco. */
+function buildPaymentDescription(){
+ const customerName=currentCharge?.customerName||"";
+ const description=currentCharge?.description||"Cobrança Peso Mexicano";
+
+ return `Pessoa cobrada: ${customerName}
+Descrição: ${description}`;
+}
+
+/* Mantém compatibilidade com cobranças antigas. */
+function parsePaymentDescription(raw){
+ const text=String(raw||"");
+
+ const customerMatch=text.match(/(?:^|\n)Pessoa cobrada:\s*(.*)/i);
+ const descriptionMatch=text.match(/(?:^|\n)Descrição:\s*([\s\S]*)/i);
+
+ if(customerMatch||descriptionMatch){
+  return {
+   customerName:customerMatch?.[1]?.trim()||"",
+   description:descriptionMatch?.[1]?.trim()||"Cobrança Peso Mexicano"
+  };
+ }
+
+ return {
+  customerName:"",
+  description:text||"Cobrança Peso Mexicano"
+ };
+}
+
 async function continueCharge(){
+ const customerName=$("chargeCustomerName").value.trim();
  const amount=Number($("chargeAmount").value);
  const description=$("chargeDescription").value.trim();
  const method=document.querySelector('input[name="paymentMethod"]:checked')?.value;
 
+ if(!customerName)return alert("Informe o nome da pessoa que será cobrada.");
  if(!Number.isFinite(amount)||amount<=0)return alert("Informe um valor válido.");
+ if(!method)return alert("Escolha uma forma de pagamento.");
 
  currentCharge={
-  id:Date.now(),amount,description,method,status:"Pendente",
+  id:Date.now(),
+  customerName,
+  amount,
+  description,
+  method,
+  status:"Pendente",
   date:new Date().toLocaleString()
  };
 
@@ -1142,6 +1206,7 @@ async function continueCharge(){
    button.textContent="Continuar →";
   }
  }
+
  showChargeStep(2);
 }
 
@@ -1151,10 +1216,11 @@ async function createCloudPaymentRequest(){
  const {data,error}=await sbClient.from("payment_requests").insert({
   owner_id:currentUser.id,
   amount:currentCharge.amount,
-  description:currentCharge.description||"Cobrança Peso Mexicano"
+  description:buildPaymentDescription()
  }).select("id,token,amount,description,status,created_at").single();
 
  if(error)throw error;
+
  currentCharge.paymentRequest=data;
  currentCharge.paymentUrl=makePaymentUrl(data.token);
 }
@@ -1185,10 +1251,12 @@ function showPixForm(){
   <h2>🔑 Confirmar cobrança demonstrativa</h2>
   <p class="description">A cobrança utilizará a chave fictícia salva nas Configurações.</p>
   <div class="code-box">
+   <strong>Pessoa cobrada:</strong> ${safe(currentCharge.customerName)}<br><br>
    <strong>Valor:</strong> ${fmt(currentCharge.amount)} MXN<br><br>
    <strong>Titular:</strong> ${safe(pixKeyData.pix_holder)}<br><br>
    <strong>Tipo:</strong> ${safe(pixKeyData.pix_type)}<br><br>
-   <strong>Chave:</strong> ${safe(pixKeyData.pix_key)}
+   <strong>Chave:</strong> ${safe(pixKeyData.pix_key)}<br><br>
+   <strong>Descrição:</strong> ${safe(currentCharge.description||"Cobrança Peso Mexicano")}
   </div>
   <div class="notice">Esta é apenas uma demonstração. Nenhum banco é consultado e nenhum pagamento é confirmado por esta chave.</div>
   <button class="primary" onclick="finishPix()">Preparar cobrança →</button>`;
@@ -1212,10 +1280,12 @@ function finishPix(){
    <p class="description">Compartilhe os dados demonstrativos.</p>
   </div>
   <div class="code-box">
+   <strong>Pessoa cobrada:</strong> ${safe(currentCharge.customerName)}<br><br>
    <strong>Valor:</strong> ${fmt(currentCharge.amount)} MXN<br><br>
    <strong>Titular:</strong> ${safe(p.owner)}<br><br>
    <strong>Tipo de chave:</strong> ${safe(p.type)}<br><br>
-   <strong>Chave demonstrativa:</strong> ${safe(p.key)}
+   <strong>Chave demonstrativa:</strong> ${safe(p.key)}<br><br>
+   <strong>Descrição:</strong> ${safe(currentCharge.description||"Cobrança Peso Mexicano")}
   </div>
   <div class="notice">A chave exibida é fictícia. Esta demonstração não recebe, verifica ou confirma pagamentos bancários.</div>
   <button class="primary" onclick="sharePix()">Compartilhar pelo WhatsApp</button>
@@ -1228,9 +1298,13 @@ function finishPix(){
 function sharePix(){
  if(!currentCharge?.pix)return;
  const p=currentCharge.pix;
+
  const msg=`COBRANÇA DEMONSTRATIVA - PESO MEXICANO
 
+Pessoa cobrada: ${currentCharge.customerName}
 Valor: ${fmt(currentCharge.amount)} MXN
+Descrição: ${currentCharge.description||"Cobrança Peso Mexicano"}
+
 Titular demonstrativo: ${p.owner}
 Tipo de chave: ${p.type}
 Chave fictícia: ${p.key}
@@ -1243,7 +1317,16 @@ ATENÇÃO: dados fictícios para demonstração. Não realize pagamentos reais c
 function copyPix(){
  if(!currentCharge?.pix)return;
  const p=currentCharge.pix;
- copyText(`COBRANÇA DEMONSTRATIVA\nValor: ${fmt(currentCharge.amount)} MXN\nTitular: ${p.owner}\nTipo: ${p.type}\nChave fictícia: ${p.key}\n\nNão é um pagamento real.`);
+
+ copyText(`COBRANÇA DEMONSTRATIVA
+Pessoa cobrada: ${currentCharge.customerName}
+Valor: ${fmt(currentCharge.amount)} MXN
+Descrição: ${currentCharge.description||"Cobrança Peso Mexicano"}
+Titular: ${p.owner}
+Tipo: ${p.type}
+Chave fictícia: ${p.key}
+
+Não é um pagamento real.`);
 }
 
 /* ==========================================
@@ -1276,6 +1359,11 @@ function showBoleto(){
    <div class="field">
     <label>Beneficiário demonstrativo</label>
     <strong>${safe(beneficiary)}</strong>
+   </div>
+
+   <div class="field">
+    <label>Pessoa cobrada</label>
+    <strong>${safe(currentCharge.customerName)}</strong>
    </div>
 
    <div class="row">
@@ -1318,6 +1406,7 @@ function boletoText(){
 
 Referência: ${currentCharge.boletoNumber}
 Beneficiário demonstrativo: ${profile?.name||"Usuário demonstrativo"}
+Pessoa cobrada: ${currentCharge.customerName}
 Valor ilustrativo: ${fmt(currentCharge.amount)} MXN
 Vencimento ilustrativo: ${currentCharge.boletoDue}
 Descrição: ${currentCharge.description||"Cobrança demonstrativa"}
@@ -1353,15 +1442,26 @@ function showQRCode(){
    <h2>${fmt(payment.amount)} MXN</h2>
    <span class="tag">Aguardando pagamento</span>
   </div>
+
+  <div class="code-box" style="margin-top:15px">
+   <strong>Beneficiário:</strong> ${safe(profile?.name||"Usuário Peso Mexicano")}<br><br>
+   <strong>Pessoa cobrada:</strong> ${safe(currentCharge.customerName)}<br><br>
+   <strong>Descrição:</strong> ${safe(currentCharge.description||"Cobrança Peso Mexicano")}<br><br>
+   <strong>Valor:</strong> ${fmt(payment.amount)} MXN
+  </div>
+
   <div class="field"><label>Link de pagamento</label><div class="code-box">${safe(link)}</div></div>
   <button class="primary" onclick="shareQR()">Compartilhar pelo WhatsApp</button>
   <button class="secondary" style="width:100%;margin-top:10px" onclick="copyPaymentLink()">Copiar link</button>
   <button class="secondary" style="width:100%;margin-top:10px" onclick="newCharge()">Criar outra cobrança</button>
-  <div class="notice">Quando outro usuário abrir o link, entrar na conta e confirmar o pagamento, o saldo demonstrativo será transferido entre as duas carteiras.</div>`;
+  <div class="notice">Quando outro usuário abrir o link, entrar na conta e confirmar o pagamento, o saldo demonstrativo será transferido entre as duas carteiras. Nenhum dinheiro real é movimentado.</div>`;
 }
 
 function shareQR(){
- const msg=`Você recebeu uma cobrança no Peso Mexicano.
+ const msg=`COBRANÇA DEMONSTRATIVA - PESO MEXICANO
+
+Beneficiário: ${profile?.name||"Usuário Peso Mexicano"}
+Pessoa cobrada: ${currentCharge.customerName}
 Valor: ${fmt(currentCharge.amount)} MXN
 Descrição: ${currentCharge.description||"Cobrança demonstrativa"}
 
@@ -1379,6 +1479,7 @@ function backCharge(){showChargeStep(1)}
 
 function newCharge(){
  currentCharge=null;
+ $("chargeCustomerName").value="";
  $("chargeAmount").value="";
  $("chargeDescription").value="";
  document.querySelector('input[name="paymentMethod"][value="pix"]').checked=true;
@@ -1414,6 +1515,7 @@ function renderPublicPayment(){
  if(!publicPaymentRequest)return;
 
  const request=publicPaymentRequest;
+ const parsedDescription=parsePaymentDescription(request.description);
  const isPaid=request.status==="paid";
  const isCancelled=request.status==="cancelled";
 
@@ -1434,9 +1536,20 @@ function renderPublicPayment(){
  $("publicPaymentContent").innerHTML=`
   <div class="public-payment-label">BENEFICIÁRIO</div>
   <strong>${safe(request.beneficiary||"Usuário Peso Mexicano")}</strong>
+
+  <div class="field">
+   <label>Pessoa cobrada</label>
+   <div class="code-box">${safe(parsedDescription.customerName||"Não informado")}</div>
+  </div>
+
   <div class="public-payment-amount">${fmt(request.amount)}</div>
   <div class="public-payment-label">MXN · Peso mexicano</div>
-  <div class="field"><label>Descrição</label><div class="code-box">${safe(request.description||"Cobrança Peso Mexicano")}</div></div>
+
+  <div class="field">
+   <label>Descrição</label>
+   <div class="code-box">${safe(parsedDescription.description)}</div>
+  </div>
+
   ${action}
   ${currentUser?'<button class="secondary" style="width:100%;margin-top:10px" onclick="closePublicPayment()">Voltar ao aplicativo</button>':""}`;
 }
@@ -1506,33 +1619,73 @@ function removeBank(id){
 
 function requestTransfer(){
  const recipient=$("recipient").value.trim();
- const account=$("recipientAccount").value.trim();
+ const pixType=$("recipientPixType").value;
+ const pixKey=$("recipientPixKey").value.trim();
  const amount=Number($("transferAmount").value);
  const bankId=$("sourceBank").value;
 
- if(!recipient||!account||!Number.isFinite(amount)||amount<=0||!bankId)return alert("Preencha todos os campos.");
- if(!security.transactionPassword)return alert("Defina primeiro uma senha de transação em Configurações.");
+ if(!recipient||!pixType||!pixKey||!Number.isFinite(amount)||amount<=0||!bankId){
+  return alert("Preencha o nome, o tipo de chave, a chave fictícia, o valor e a conta de origem.");
+ }
 
- pendingTransfer={recipient,account,amount,bankId};
+ if(!security.transactionPassword){
+  return alert("Defina primeiro uma senha de transação em Configurações.");
+ }
+
+ pendingTransfer={
+  recipient,
+  pixType,
+  pixKey,
+  amount,
+  bankId
+ };
 
  $("modalContent").innerHTML=`
-  <h2>Confirmar registro</h2>
-  <p>Destinatário: <b>${safe(recipient)}</b></p>
-  <p>Valor: <b>${fmt(amount)} MXN</b></p>
-  <div class="field"><label>Senha de transação</label><input id="confirmPass" type="password" placeholder="Digite sua senha"></div>
+  <h2>Confirmar envio demonstrativo</h2>
+
+  <div class="code-box">
+   <strong>Destinatário:</strong> ${safe(recipient)}<br><br>
+   <strong>Tipo de chave:</strong> ${safe(pixType)}<br><br>
+   <strong>Chave fictícia:</strong> ${safe(pixKey)}<br><br>
+   <strong>Valor:</strong> ${fmt(amount)} MXN
+  </div>
+
+  <div class="field">
+   <label>Senha de transação</label>
+   <input id="confirmPass" type="password" placeholder="Digite sua senha">
+  </div>
+
   <button class="primary" onclick="confirmTransfer()">Confirmar registro demonstrativo</button>
-  <div class="notice">Este registro é local e não movimenta o saldo da carteira.</div>`;
+
+  <div class="notice">
+   Confira os dados antes de confirmar. Este registro é apenas local: nenhuma chave será consultada e nenhum dinheiro será enviado.
+  </div>`;
  $("modalBg").classList.add("open");
 }
 
 function confirmTransfer(){
- if($("confirmPass").value!==security.transactionPassword)return alert("Senha incorreta.");
+ if(!pendingTransfer)return alert("Nenhum envio está aguardando confirmação.");
 
- transfers.unshift({...pendingTransfer,id:Date.now(),date:new Date().toLocaleString(),status:"Simulado"});
+ if($("confirmPass").value!==security.transactionPassword){
+  return alert("Senha incorreta.");
+ }
+
+ transfers.unshift({
+  ...pendingTransfer,
+  id:Date.now(),
+  date:new Date().toLocaleString(),
+  status:"Simulado"
+ });
+
  save("transfers",transfers);
+
  closeModal();
  pendingTransfer=null;
- ["recipient","recipientAccount","transferAmount"].forEach(id=>$(id).value="");
+
+ ["recipient","recipientPixKey","transferAmount"].forEach(id=>$(id).value="");
+ $("recipientPixType").value="E-mail";
+ $("sourceBank").value="";
+
  alert("Registro demonstrativo criado. Nenhum dinheiro foi enviado.");
  refresh();
 }
