@@ -538,7 +538,7 @@ function switchAuthMode(){
  authMessage("");
 }
 
-/* FUNÇÃO ATUALIZADA: CADASTRO COM REDIRECIONAMENTO */
+/* CADASTRO COM REDIRECIONAMENTO PARA O RENDER */
 
 async function submitAuth(){
  const email=$("authEmail").value.trim();
@@ -569,7 +569,8 @@ async function submitAuth(){
     email,
     password,
     options:{
-     emailRedirectTo:window.location.origin + "/",
+     /* CORREÇÃO: LINK DE CONFIRMAÇÃO VAI PARA O RENDER */
+     emailRedirectTo:"https://peso-mexicano.onrender.com/",
      data:{display_name:name}
     }
    });
