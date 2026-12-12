@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -130,23 +131,32 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
 .auth-loading{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--green);font-weight:bold}
 
 /* PAGAMENTO POR LINK / QR */
-.public-payment-screen{
- display:none;position:fixed;inset:0;z-index:150;background:var(--bg);
- align-items:center;justify-content:center;padding:18px;overflow:auto;
-}
+.public-payment-screen{display:none;position:fixed;inset:0;z-index:150;background:var(--bg);align-items:center;justify-content:center;padding:18px;overflow:auto}
 .public-payment-screen.open{display:flex}
-.public-payment-card{
- width:100%;max-width:430px;background:white;border-radius:24px;
- padding:25px;border:1px solid var(--border);box-shadow:0 8px 30px #153c2910;
-}
-.public-payment-logo{
- width:58px;height:58px;border-radius:18px;background:var(--green);
- color:white;display:grid;place-items:center;font-size:32px;margin-bottom:18px;
-}
+.public-payment-card{width:100%;max-width:430px;background:white;border-radius:24px;padding:25px;border:1px solid var(--border);box-shadow:0 8px 30px #153c2910}
+.public-payment-logo{width:58px;height:58px;border-radius:18px;background:var(--green);color:white;display:grid;place-items:center;font-size:32px;margin-bottom:18px}
 .public-payment-amount{font-size:35px;font-weight:bold;color:var(--green);margin:18px 0 5px}
 .public-payment-label{font-size:12px;color:var(--muted)}
 .public-payment-status{padding:10px 13px;border-radius:12px;background:var(--light);color:var(--green);font-size:13px;margin:15px 0}
 .public-payment-screen .primary{margin-top:15px}
+
+/* BOLETO DEMONSTRATIVO */
+.boleto-paper{
+ background:#fff;border:1px solid #dce5df;border-radius:14px;
+ padding:18px;margin:16px 0;color:#202923;
+}
+.boleto-top{
+ display:flex;justify-content:space-between;align-items:center;
+ border-bottom:2px dashed #dce5df;padding-bottom:13px;margin-bottom:14px;
+}
+.boleto-brand{font-size:19px;font-weight:bold;color:var(--green)}
+.boleto-caption{font-size:11px;color:#78847d;text-align:center;margin-top:10px}
+.boleto-barcode{
+ height:65px;margin-top:15px;
+ background:repeating-linear-gradient(90deg,#202923 0px,#202923 2px,transparent 2px,transparent 4px,#202923 4px,#202923 5px,transparent 5px,transparent 8px);
+ opacity:.8;
+}
+.pix-status{padding:12px;border-radius:12px;background:var(--light);color:var(--green);font-size:13px;margin:12px 0}
 @media(min-width:650px){body{padding-bottom:20px}}
 </style>
 </head>
@@ -155,49 +165,35 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
 
 <div class="auth-loading" id="authLoading">Conectando ao Peso Mexicano...</div>
 
-<!-- LOGIN E CADASTRO -->
 <div class="auth-screen" id="authScreen">
  <div class="auth-card">
   <div class="auth-logo">₱</div>
   <h1 id="authTitle">Bem-vindo!</h1>
   <p id="authSubtitle">Entre na sua conta para acessar sua carteira demonstrativa.</p>
-
-  <div id="authNameField" style="display:none">
-   <input id="authName" type="text" maxlength="40" placeholder="Seu nome">
-  </div>
-
+  <div id="authNameField" style="display:none"><input id="authName" type="text" maxlength="40" placeholder="Seu nome"></div>
   <input id="authEmail" type="email" placeholder="Seu e-mail" autocomplete="email">
   <input id="authPassword" type="password" placeholder="Sua senha" autocomplete="current-password">
-
   <button class="primary" id="authMainButton" onclick="submitAuth()">Entrar</button>
   <button class="auth-secondary" id="authSwitchButton" onclick="switchAuthMode()">Criar uma conta</button>
-
   <div class="auth-message" id="authMessage"></div>
   <div class="notice">Esta plataforma é um protótipo demonstrativo. Nenhum pagamento real é processado.</div>
  </div>
 </div>
 
-<!-- TELA PÚBLICA DA COBRANÇA -->
 <div class="public-payment-screen" id="publicPaymentScreen">
  <div class="public-payment-card">
   <div class="public-payment-logo">₱</div>
   <h2>Pagamento Peso Mexicano</h2>
   <p class="description">Confira os dados da cobrança antes de continuar.</p>
-  <div id="publicPaymentContent">
-   <div class="empty">Carregando cobrança...</div>
-  </div>
+  <div id="publicPaymentContent"><div class="empty">Carregando cobrança...</div></div>
   <div class="notice">Pagamento exclusivamente demonstrativo. Não é uma operação bancária real.</div>
  </div>
 </div>
 
 <div class="app" id="app" style="display:none">
-
 <header>
  <div class="header-row">
-  <div class="brand">
-   <div class="brand-icon">₱</div>
-   <strong>Peso Mexicano</strong>
-  </div>
+  <div class="brand"><div class="brand-icon">₱</div><strong>Peso Mexicano</strong></div>
   <div class="header-actions">
    <button class="icon-btn" onclick="notify()">♧</button>
    <button class="icon-btn" onclick="toggleMenu()">☰</button>
@@ -219,7 +215,6 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
 </header>
 
 <main>
-
 <section class="page active" id="home">
  <div class="section-title">Acesso rápido</div>
  <div class="card">
@@ -261,17 +256,15 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
 <section class="page" id="charge">
  <h2 class="page-heading">Criar cobrança</h2>
  <p class="description">Informe o valor e escolha como deseja receber.</p>
-
  <div class="card step active" id="chargeStep1">
   <div class="field"><label>Valor da cobrança · MXN</label><input id="chargeAmount" class="amount-input" type="number" min="0.01" step="0.01" placeholder="$ 0,00"></div>
   <div class="field"><label>Descrição (opcional)</label><input id="chargeDescription" placeholder="Ex.: Compra de produto"></div>
   <h3>Forma de pagamento</h3>
-  <label class="method-option"><input type="radio" name="paymentMethod" value="pix" checked><span class="method-icon">🔑</span><span><strong>Chave Pix</strong><small>Compartilhe sua chave com o cliente</small></span></label>
-  <label class="method-option"><input type="radio" name="paymentMethod" value="boleto"><span class="method-icon">▤</span><span><strong>Boleto</strong><small>Gerar boleto demonstrativo</small></span></label>
+  <label class="method-option"><input type="radio" name="paymentMethod" value="pix" checked><span class="method-icon">🔑</span><span><strong>Chave Pix demonstrativa</strong><small>Compartilhe os dados fictícios cadastrados</small></span></label>
+  <label class="method-option"><input type="radio" name="paymentMethod" value="boleto"><span class="method-icon">▤</span><span><strong>Boleto demonstrativo</strong><small>Gerar resumo visual da cobrança</small></span></label>
   <label class="method-option"><input type="radio" name="paymentMethod" value="qr"><span class="method-icon">▦</span><span><strong>QR Code e link</strong><small>Compartilhe uma cobrança entre usuários</small></span></label>
   <button class="primary" id="continueChargeButton" onclick="continueCharge()">Continuar →</button>
  </div>
-
  <div class="card step" id="chargeStep2">
   <button class="secondary" onclick="backCharge()">← Voltar</button>
   <div id="paymentDetails"></div>
@@ -347,6 +340,33 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
   </div>
  </div>
 
+ <!-- CONFIGURAÇÃO DA CHAVE PIX DEMONSTRATIVA -->
+ <div class="card">
+  <h3>🔑 Minha chave Pix demonstrativa</h3>
+  <p class="description">Cadastre uma chave fictícia para reutilizar nas cobranças demonstrativas.</p>
+  <div id="pixSettingsStatus"></div>
+  <div class="field">
+   <label>Nome do titular demonstrativo</label>
+   <input id="pixHolderSettings" maxlength="80" placeholder="Titular demonstrativo">
+  </div>
+  <div class="field">
+   <label>Tipo de chave</label>
+   <select id="pixTypeSettings">
+    <option value="E-mail">E-mail fictício</option>
+    <option value="Telefone">Telefone fictício</option>
+    <option value="CPF/CNPJ">CPF/CNPJ fictício</option>
+    <option value="Chave aleatória">Chave aleatória fictícia</option>
+   </select>
+  </div>
+  <div class="field">
+   <label>Chave demonstrativa</label>
+   <input id="pixKeySettings" maxlength="120" placeholder="Exemplo: chave-teste-123">
+  </div>
+  <button class="primary" id="savePixButton" onclick="savePixKey()">Salvar chave demonstrativa</button>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="deletePixKey()">Excluir chave</button>
+  <div class="notice">Use somente dados fictícios nesta demonstração. Não informe uma chave Pix real ou dados pessoais/financeiros reais.</div>
+ </div>
+
  <div class="card">
   <h3>Minha conta</h3>
   <div class="profile-card" id="settingsProfile"></div>
@@ -379,7 +399,6 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
   <button class="secondary" style="width:100%;color:var(--red)" onclick="resetDemo()">Apagar dados locais desta conta</button>
  </div>
 </section>
-
 </main>
 
 <footer>Peso Mexicano · Protótipo demonstrativo · Nenhum pagamento real é processado.</footer>
@@ -437,7 +456,6 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 /* ==========================================
    CONEXÃO SUPABASE
@@ -473,6 +491,7 @@ let pendingTransfer=null;
 let newPhoto="";
 let editedPhoto=null;
 let language="pt";
+let pixKeyData=null;
 
 /* ==========================================
    FUNÇÕES BÁSICAS
@@ -485,11 +504,8 @@ function accountKey(key){
 }
 
 const read=(key,defaultValue)=>{
- try{
-  return JSON.parse(localStorage.getItem(accountKey(key)))??defaultValue;
- }catch{
-  return defaultValue;
- }
+ try{return JSON.parse(localStorage.getItem(accountKey(key)))??defaultValue}
+ catch{return defaultValue}
 };
 
 const save=(key,value)=>{
@@ -497,8 +513,7 @@ const save=(key,value)=>{
 };
 
 const fmt=n=>"$ "+Number(n||0).toLocaleString("pt-BR",{
- minimumFractionDigits:2,
- maximumFractionDigits:2
+ minimumFractionDigits:2,maximumFractionDigits:2
 });
 
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({
@@ -517,35 +532,25 @@ let transfers=[];
 let profile=null;
 
 let security={
- usePassword:false,
- usePin:false,
- password:"",
- pin:"",
- transactionPassword:""
+ usePassword:false,usePin:false,password:"",pin:"",transactionPassword:""
 };
 
 /* ==========================================
    AUTENTICAÇÃO
 ========================================== */
 
-function authMessage(message){
- $("authMessage").textContent=message;
-}
+function authMessage(message){$("authMessage").textContent=message}
 
 function switchAuthMode(){
  authMode=authMode==="login"?"signup":"login";
-
  $("authTitle").textContent=authMode==="login"?"Bem-vindo!":"Crie sua conta";
-
  $("authSubtitle").textContent=authMode==="login"
   ?"Entre na sua conta para acessar sua carteira demonstrativa."
   :"Preencha seus dados para criar sua conta no Peso Mexicano.";
-
  $("authNameField").style.display=authMode==="signup"?"block":"none";
  $("authMainButton").textContent=authMode==="login"?"Entrar":"Criar minha conta";
  $("authSwitchButton").textContent=authMode==="login"?"Criar uma conta":"Já tenho uma conta";
  $("authPassword").autocomplete=authMode==="login"?"current-password":"new-password";
-
  authMessage("");
 }
 
@@ -570,14 +575,9 @@ async function submitAuth(){
      data:{display_name:name}
     }
    });
-
    if(error)throw error;
-
-   if(data.session&&data.user){
-    await openUserAccount(data.user);
-   }else{
-    authMessage("Conta criada! Enviamos um link de confirmação para seu e-mail. Abra a mensagem e confirme seu cadastro. Depois, entre na sua conta.");
-   }
+   if(data.session&&data.user)await openUserAccount(data.user);
+   else authMessage("Conta criada! Enviamos um link de confirmação para seu e-mail. Abra a mensagem e confirme seu cadastro. Depois, entre na sua conta.");
   }else{
    const {data,error}=await sbClient.auth.signInWithPassword({email,password});
    if(error)throw error;
@@ -595,22 +595,16 @@ async function submitAuth(){
 ========================================== */
 
 async function prepareUser(user){
- const {data,error}=await sbClient
-  .from("profiles")
-  .select("id,display_name")
-  .eq("id",user.id)
-  .maybeSingle();
+ const {data,error}=await sbClient.from("profiles")
+  .select("id,display_name").eq("id",user.id).maybeSingle();
 
  if(error)throw error;
  if(data)return data;
 
  const displayName=user.user_metadata?.display_name||user.email?.split("@")[0]||"Usuário";
-
- const {data:created,error:insertError}=await sbClient
-  .from("profiles")
+ const {data:created,error:insertError}=await sbClient.from("profiles")
   .insert({id:user.id,display_name:displayName})
-  .select("id,display_name")
-  .single();
+  .select("id,display_name").single();
 
  if(insertError)throw insertError;
  return created;
@@ -621,13 +615,10 @@ function loadAccountData(){
  banks=read("banks",[]);
  transfers=read("transfers",[]);
  profile=read("profile",null);
-
  security=read("security",{
   usePassword:false,usePin:false,password:"",pin:"",transactionPassword:""
  });
-
  language=read("language","pt");
-
  if(!Array.isArray(sales))sales=[];
  if(!Array.isArray(banks))banks=[];
  if(!Array.isArray(transfers))transfers=[];
@@ -640,29 +631,114 @@ function loadAccountData(){
 async function loadCloudData(){
  if(!currentUser)throw new Error("Usuário não autenticado.");
 
- /* Garante a criação da carteira e o crédito inicial único */
  const {error:walletError}=await sbClient.rpc("ensure_demo_wallet");
  if(walletError)throw walletError;
 
- const {data:wallet,error:readWalletError}=await sbClient
-  .from("demo_wallets")
-  .select("balance")
-  .eq("user_id",currentUser.id)
-  .single();
+ const {data:wallet,error:readWalletError}=await sbClient.from("demo_wallets")
+  .select("balance").eq("user_id",currentUser.id).single();
 
  if(readWalletError)throw readWalletError;
-
  dbBalance=Number(wallet?.balance||0);
 
- /* Busca movimentações nas quais o usuário é pagador ou recebedor */
- const {data:transactions,error:transactionsError}=await sbClient
-  .from("demo_transactions")
+ const {data:transactions,error:transactionsError}=await sbClient.from("demo_transactions")
   .select("id,payer_id,recipient_id,amount,status,created_at,request_id")
   .order("created_at",{ascending:false});
 
  if(transactionsError)throw transactionsError;
-
  dbTransactions=transactions||[];
+}
+
+/* ==========================================
+   CHAVE PIX DEMONSTRATIVA - SUPABASE
+========================================== */
+
+async function loadPixKey(){
+ if(!currentUser)return;
+
+ const {data,error}=await sbClient.from("pix_keys")
+  .select("id,user_id,pix_type,pix_key,pix_holder,updated_at")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  console.error("Erro ao carregar chave demonstrativa:",error);
+  pixKeyData=null;
+  renderPixSettings();
+  return;
+ }
+
+ pixKeyData=data||null;
+ renderPixSettings();
+}
+
+function renderPixSettings(){
+ const card=$("pixSettingsStatus");
+ if(!card)return;
+
+ if(pixKeyData){
+  card.innerHTML=`
+   <div class="pix-status">✓ Chave demonstrativa cadastrada</div>
+   <div class="code-box">
+    <strong>Titular:</strong> ${safe(pixKeyData.pix_holder)}<br><br>
+    <strong>Tipo:</strong> ${safe(pixKeyData.pix_type)}<br><br>
+    <strong>Chave:</strong> ${safe(pixKeyData.pix_key)}
+   </div>`;
+  $("pixHolderSettings").value=pixKeyData.pix_holder;
+  $("pixTypeSettings").value=pixKeyData.pix_type;
+  $("pixKeySettings").value=pixKeyData.pix_key;
+ }else{
+  card.innerHTML='<div class="notice">Nenhuma chave demonstrativa cadastrada. Cadastre uma chave fictícia acima para utilizá-la nas cobranças.</div>';
+  $("pixHolderSettings").value="";
+  $("pixKeySettings").value="";
+ }
+}
+
+async function savePixKey(){
+ if(!currentUser)return alert("Entre na sua conta.");
+
+ const holder=$("pixHolderSettings").value.trim();
+ const type=$("pixTypeSettings").value;
+ const key=$("pixKeySettings").value.trim();
+
+ if(!holder||!key)return alert("Preencha o titular e a chave demonstrativa.");
+
+ const button=$("savePixButton");
+ button.disabled=true;
+ button.textContent="Salvando...";
+
+ try{
+  const {data,error}=await sbClient.from("pix_keys").upsert({
+   user_id:currentUser.id,
+   pix_type:type,
+   pix_key:key,
+   pix_holder:holder,
+   updated_at:new Date().toISOString()
+  },{onConflict:"user_id"}).select().single();
+
+  if(error)throw error;
+
+  pixKeyData=data;
+  renderPixSettings();
+  alert("Chave demonstrativa salva com sucesso!");
+ }catch(error){
+  alert("Não foi possível salvar: "+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent="Salvar chave demonstrativa";
+ }
+}
+
+async function deletePixKey(){
+ if(!currentUser)return alert("Entre na sua conta.");
+ if(!pixKeyData)return alert("Não existe chave cadastrada para excluir.");
+ if(!confirm("Deseja excluir sua chave demonstrativa?"))return;
+
+ const {error}=await sbClient.from("pix_keys").delete().eq("user_id",currentUser.id);
+ if(error)return alert("Erro ao excluir: "+error.message);
+
+ pixKeyData=null;
+ renderPixSettings();
+ alert("Chave demonstrativa excluída.");
 }
 
 /* ==========================================
@@ -674,11 +750,12 @@ async function openUserAccount(user){
  activeUserId=user.id;
 
  const databaseProfile=await prepareUser(user);
-
  loadAccountData();
 
- /* Inicializa carteira compartilhada no banco */
  await loadCloudData();
+
+ /* Carrega a chave Pix salva no Supabase */
+ await loadPixKey();
 
  if(!profile?.name){
   $("setupName").value=databaseProfile.display_name||user.user_metadata?.display_name||"";
@@ -692,13 +769,12 @@ async function openUserAccount(user){
   $("app").style.display="block";
   refresh();
   changeLanguage(language);
+  renderPixSettings();
  }
 
  $("authLoading").style.display="none";
 
- if(publicPaymentToken){
-  await loadPublicPayment(publicPaymentToken);
- }
+ if(publicPaymentToken)await loadPublicPayment(publicPaymentToken);
 }
 
 /* ==========================================
@@ -707,9 +783,7 @@ async function openUserAccount(user){
 
 async function iniciarPesoMexicano(){
  try{
-  if(publicPaymentToken){
-   await loadPublicPayment(publicPaymentToken);
-  }
+  if(publicPaymentToken)await loadPublicPayment(publicPaymentToken);
 
   const {data,error}=await sbClient.auth.getSession();
   if(error)throw error;
@@ -718,7 +792,6 @@ async function iniciarPesoMexicano(){
    await openUserAccount(data.session.user);
   }else{
    $("authLoading").style.display="none";
-
    if(publicPaymentToken){
     $("publicPaymentScreen").classList.add("open");
     renderPublicPayment();
@@ -728,13 +801,11 @@ async function iniciarPesoMexicano(){
   }
  }catch(error){
   $("authLoading").style.display="none";
-
   if(publicPaymentToken){
    $("publicPaymentScreen").classList.add("open");
    $("publicPaymentContent").innerHTML=`
     <div class="notice">Não foi possível carregar esta cobrança: ${safe(error.message)}</div>
-    <button class="secondary" style="width:100%;margin-top:12px" onclick="location.href='/'">Ir para o início</button>
-   `;
+    <button class="secondary" style="width:100%;margin-top:12px" onclick="location.href='/'">Ir para o início</button>`;
   }else{
    $("authScreen").classList.add("open");
    authMessage("Erro de conexão: "+error.message);
@@ -748,6 +819,7 @@ sbClient.auth.onAuthStateChange((event,session)=>{
   activeUserId=null;
   dbBalance=0;
   dbTransactions=[];
+  pixKeyData=null;
   $("app").style.display="none";
   $("setupScreen").classList.remove("open");
 
@@ -766,14 +838,8 @@ sbClient.auth.onAuthStateChange((event,session)=>{
 
 async function logoutPeso(){
  if(!confirm("Deseja realmente sair da sua conta?"))return;
-
  const {error}=await sbClient.auth.signOut();
-
- if(error){
-  alert("Não foi possível sair: "+error.message);
-  return;
- }
-
+ if(error){alert("Não foi possível sair: "+error.message);return}
  currentUser=null;
  activeUserId=null;
  location.reload();
@@ -787,11 +853,9 @@ function changeLanguage(lang){
  language=lang;
  save("language",lang);
  document.documentElement.lang=lang==="es"?"es":"pt-BR";
-
  document.querySelectorAll("[data-pt][data-es]").forEach(el=>{
   el.textContent=el.dataset[lang];
  });
-
  $("languageSelect").value=lang;
  refreshGreeting();
 }
@@ -808,58 +872,44 @@ function refreshGreeting(){
 function go(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  $(id).classList.add("active");
-
  document.querySelectorAll(".bottom-nav button").forEach(button=>{
   button.classList.toggle("active",button.dataset.page===id);
  });
-
  $("menuOverlay").classList.remove("open");
  refresh();
+ if(id==="settings")renderPixSettings();
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function toggleMenu(){
- $("menuOverlay").classList.toggle("open");
-}
+function toggleMenu(){$("menuOverlay").classList.toggle("open")}
 
 function toggleBalance(){
  showBalance=!showBalance;
  $("balance").textContent=showBalance?fmt(balance()):"••••••";
 }
 
-function notify(){
- alert("Você não tem notificações nesta demonstração.");
-}
+function notify(){alert("Você não tem notificações nesta demonstração.")}
 
 /* ==========================================
    CÁLCULOS DA CARTEIRA
 ========================================== */
 
 function totalReceived(){
- return dbTransactions
-  .filter(x=>x.recipient_id===currentUser?.id)
+ return dbTransactions.filter(x=>x.recipient_id===currentUser?.id)
   .reduce((sum,x)=>sum+Number(x.amount||0),0);
 }
 
 function totalSent(){
- return dbTransactions
-  .filter(x=>x.payer_id===currentUser?.id)
+ return dbTransactions.filter(x=>x.payer_id===currentUser?.id)
   .reduce((sum,x)=>sum+Number(x.amount||0),0);
 }
 
-function balance(){
- return dbBalance;
-}
+function balance(){return dbBalance}
 
 function updateAvatar(){
  const img=$("headerAvatar");
-
- if(profile?.photo){
-  img.src=profile.photo;
-  img.style.display="block";
- }else{
-  img.style.display="none";
- }
+ if(profile?.photo){img.src=profile.photo;img.style.display="block"}
+ else img.style.display="none";
 }
 
 /* ==========================================
@@ -876,7 +926,6 @@ function refresh(){
  $("walletBalance").textContent=fmt(balance());
  $("walletIn").textContent=fmt(received);
  $("walletOut").textContent=fmt(sent);
-
  $("reportIn").textContent=fmt(received);
  $("reportSales").textContent=dbTransactions.filter(x=>x.recipient_id===currentUser.id).length+sales.length;
  $("reportTransfers").textContent=dbTransactions.filter(x=>x.payer_id===currentUser.id).length+transfers.length;
@@ -888,25 +937,19 @@ function refresh(){
  const cloudItems=dbTransactions.map(x=>{
   const incoming=x.recipient_id===currentUser.id;
   return {
-   id:x.id,
-   sortDate:x.created_at,
-   date:formatDate(x.created_at),
+   id:x.id,sortDate:x.created_at,date:formatDate(x.created_at),
    type:incoming?"Pagamento recebido":"Pagamento enviado",
-   amount:Number(x.amount),
-   symbol:incoming?"↙":"↗",
-   positive:incoming
+   amount:Number(x.amount),symbol:incoming?"↙":"↗",positive:incoming
   };
  });
 
  const localItems=[
   ...sales.map(x=>({
-   id:x.id,sortDate:x.id,date:x.date,
-   type:x.description||"Recebimento local",
+   id:x.id,sortDate:x.id,date:x.date,type:x.description||"Recebimento local",
    amount:Number(x.amount||0),symbol:"↙",positive:true
   })),
   ...transfers.map(x=>({
-   id:x.id,sortDate:x.id,date:x.date,
-   type:"Envio local para "+x.recipient,
+   id:x.id,sortDate:x.id,date:x.date,type:"Envio local para "+x.recipient,
    amount:Number(x.amount||0),symbol:"↗",positive:false
   }))
  ];
@@ -915,69 +958,45 @@ function refresh(){
   return new Date(b.sortDate).getTime()-new Date(a.sortDate).getTime();
  });
 
- const html=combined.length
- ?combined.slice(0,30).map(x=>`
+ const html=combined.length?combined.slice(0,30).map(x=>`
   <div class="transaction">
    <div class="tx-icon">${x.symbol}</div>
-   <div class="tx-info">
-    <strong>${safe(x.type)}</strong>
-    <small>${safe(x.date)}</small>
-   </div>
-   <div class="tx-value ${x.positive?"positive":"negative"}">
-    ${x.positive?"+":"−"}${fmt(x.amount)}
-   </div>
+   <div class="tx-info"><strong>${safe(x.type)}</strong><small>${safe(x.date)}</small></div>
+   <div class="tx-value ${x.positive?"positive":"negative"}">${x.positive?"+":"−"}${fmt(x.amount)}</div>
   </div>
- `).join("")
- :'<div class="empty">Nenhuma movimentação registrada ainda.</div>';
+ `).join(""):'<div class="empty">Nenhuma movimentação registrada ainda.</div>';
 
  $("homeTransactions").innerHTML=html;
  $("historyList").innerHTML=html;
 
  const receivedRows=dbTransactions.filter(x=>x.recipient_id===currentUser.id);
-
  const salesHtml=[
-  ...receivedRows.map(x=>({
-   description:"Pagamento recebido",
-   date:formatDate(x.created_at),
-   amount:Number(x.amount)
-  })),
+  ...receivedRows.map(x=>({description:"Pagamento recebido",date:formatDate(x.created_at),amount:Number(x.amount)})),
   ...sales
  ].map(x=>`
   <div class="transaction">
    <div class="tx-icon">↙</div>
-   <div class="tx-info">
-    <strong>${safe(x.description||"Cobrança recebida")}</strong>
-    <small>${safe(x.date)}</small>
-   </div>
+   <div class="tx-info"><strong>${safe(x.description||"Cobrança recebida")}</strong><small>${safe(x.date)}</small></div>
    <b class="positive">+${fmt(x.amount)}</b>
   </div>
  `).join("");
 
  $("salesList").innerHTML=salesHtml||'<div class="empty">Nenhuma venda registrada.</div>';
 
- $("bankList").innerHTML=banks.length
- ?banks.map(b=>`
+ $("bankList").innerHTML=banks.length?banks.map(b=>`
   <div class="transaction">
    <div class="tx-icon">▣</div>
-   <div class="tx-info">
-    <strong>${safe(b.name)}</strong>
-    <small>${safe(b.owner)} · ${safe(b.number)}</small>
-   </div>
+   <div class="tx-info"><strong>${safe(b.name)}</strong><small>${safe(b.owner)} · ${safe(b.number)}</small></div>
    <button class="secondary" onclick="removeBank(${b.id})">Remover</button>
   </div>
- `).join("")
- :'<div class="empty">Nenhuma conta cadastrada.</div>';
+ `).join(""):'<div class="empty">Nenhuma conta cadastrada.</div>';
 
  $("sourceBank").innerHTML='<option value="">Selecione</option>'+
   banks.map(b=>`<option value="${b.id}">${safe(b.name)} — ${safe(b.owner)}</option>`).join("");
 
  $("settingsProfile").innerHTML=`
   ${profile?.photo?`<img src="${profile.photo}" alt="Foto de perfil">`:'<div class="no-photo">♙</div>'}
-  <div>
-   <strong>${safe(profile?.name)}</strong><br>
-   <small>${safe(profile?.email||"Sem e-mail cadastrado")}</small>
-  </div>
- `;
+  <div><strong>${safe(profile?.name)}</strong><br><small>${safe(profile?.email||"Sem e-mail cadastrado")}</small></div>`;
 
  $("usePassword").checked=security.usePassword;
  $("usePin").checked=security.usePin;
@@ -991,7 +1010,6 @@ function refresh(){
 function previewPhoto(event){
  const file=event.target.files?.[0];
  if(!file)return;
-
  if(!file.type.startsWith("image/"))return alert("Escolha um arquivo de imagem.");
  if(file.size>3*1024*1024)return alert("A imagem deve ter até 3 MB.");
 
@@ -1013,19 +1031,14 @@ async function finishSetup(){
  profile={name,email:email||currentUser.email||"",photo:newPhoto||""};
  save("profile",profile);
 
- const {error}=await sbClient.from("profiles").upsert({
-  id:currentUser.id,
-  display_name:name
- });
-
- if(error){
-  alert("O perfil foi salvo neste aparelho, mas houve um erro ao atualizar o banco: "+error.message);
- }
+ const {error}=await sbClient.from("profiles").upsert({id:currentUser.id,display_name:name});
+ if(error)alert("O perfil foi salvo neste aparelho, mas houve um erro ao atualizar o banco: "+error.message);
 
  $("setupScreen").classList.remove("open");
  $("app").style.display="block";
  refresh();
  changeLanguage(language);
+ renderPixSettings();
 
  if(publicPaymentToken){
   $("publicPaymentScreen").classList.add("open");
@@ -1039,28 +1052,21 @@ async function finishSetup(){
 
 function editProfile(){
  editedPhoto=null;
-
  $("modalContent").innerHTML=`
   <h2>Editar perfil</h2>
-  <div class="avatar-preview" id="editPhotoPreview">
-   ${profile.photo?`<img src="${profile.photo}" alt="Foto">`:"♙"}
-  </div>
-  <label class="photo-button">
-   📷 Alterar foto
+  <div class="avatar-preview" id="editPhotoPreview">${profile?.photo?`<img src="${profile.photo}" alt="Foto">`:"♙"}</div>
+  <label class="photo-button">📷 Alterar foto
    <input id="editPhotoInput" type="file" accept="image/*" onchange="previewEditPhoto(event)">
   </label>
-  <div class="field"><label>Nome</label><input id="editName" value="${safe(profile.name)}" maxlength="40"></div>
-  <div class="field"><label>E-mail</label><input id="editEmail" type="email" value="${safe(profile.email||"")}"></div>
-  <button class="primary" onclick="saveEditedProfile()">Salvar alterações</button>
- `;
-
+  <div class="field"><label>Nome</label><input id="editName" value="${safe(profile?.name||"")}" maxlength="40"></div>
+  <div class="field"><label>E-mail</label><input id="editEmail" type="email" value="${safe(profile?.email||"")}"></div>
+  <button class="primary" onclick="saveEditedProfile()">Salvar alterações</button>`;
  $("modalBg").classList.add("open");
 }
 
 function previewEditPhoto(event){
  const file=event.target.files?.[0];
  if(!file)return;
-
  if(!file.type.startsWith("image/"))return alert("Escolha uma imagem.");
  if(file.size>3*1024*1024)return alert("A imagem deve ter até 3 MB.");
 
@@ -1075,18 +1081,13 @@ function previewEditPhoto(event){
 async function saveEditedProfile(){
  const name=$("editName").value.trim();
  const email=$("editEmail").value.trim();
-
  if(!name)return alert("O nome é obrigatório.");
  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert("Confira o e-mail.");
 
  profile={...profile,name,email,photo:editedPhoto??profile.photo};
  save("profile",profile);
 
- const {error}=await sbClient.from("profiles").upsert({
-  id:currentUser.id,
-  display_name:name
- });
-
+ const {error}=await sbClient.from("profiles").upsert({id:currentUser.id,display_name:name});
  if(error)alert("Perfil salvo localmente, mas não foi possível atualizar o banco: "+error.message);
 
  editedPhoto=null;
@@ -1116,11 +1117,7 @@ async function continueCharge(){
  if(!Number.isFinite(amount)||amount<=0)return alert("Informe um valor válido.");
 
  currentCharge={
-  id:Date.now(),
-  amount,
-  description,
-  method,
-  status:"Pendente",
+  id:Date.now(),amount,description,method,status:"Pendente",
   date:new Date().toLocaleString()
  };
 
@@ -1132,7 +1129,6 @@ async function continueCharge(){
   const button=$("continueChargeButton");
   button.disabled=true;
   button.textContent="Criando cobrança...";
-
   try{
    await createCloudPaymentRequest();
    showQRCode();
@@ -1146,31 +1142,23 @@ async function continueCharge(){
    button.textContent="Continuar →";
   }
  }
-
  showChargeStep(2);
 }
 
-/* Cria cobrança verdadeira dentro do banco demonstrativo */
 async function createCloudPaymentRequest(){
  if(!currentUser)throw new Error("Você precisa estar conectado.");
 
- const {data,error}=await sbClient
-  .from("payment_requests")
-  .insert({
-   owner_id:currentUser.id,
-   amount:currentCharge.amount,
-   description:currentCharge.description||"Cobrança Peso Mexicano"
-  })
-  .select("id,token,amount,description,status,created_at")
-  .single();
+ const {data,error}=await sbClient.from("payment_requests").insert({
+  owner_id:currentUser.id,
+  amount:currentCharge.amount,
+  description:currentCharge.description||"Cobrança Peso Mexicano"
+ }).select("id,token,amount,description,status,created_at").single();
 
  if(error)throw error;
-
  currentCharge.paymentRequest=data;
  currentCharge.paymentUrl=makePaymentUrl(data.token);
 }
 
-/* Monta um link que pode ser aberto em outro celular */
 function makePaymentUrl(token){
  const url=new URL(window.location.href);
  url.search="";
@@ -1179,107 +1167,182 @@ function makePaymentUrl(token){
  return url.toString();
 }
 
+/* ==========================================
+   COBRANÇA PIX USANDO CHAVE SALVA
+========================================== */
+
 function showPixForm(){
+ if(!pixKeyData){
+  $("paymentDetails").innerHTML=`
+   <h2>🔑 Chave Pix demonstrativa</h2>
+   <div class="notice">Você ainda não cadastrou uma chave demonstrativa. Acesse Configurações e cadastre seus dados fictícios antes de criar uma cobrança por Pix.</div>
+   <button class="primary" onclick="go('settings')">Ir para Configurações</button>
+   <button class="secondary" style="width:100%;margin-top:10px" onclick="backCharge()">Voltar</button>`;
+  return;
+ }
+
  $("paymentDetails").innerHTML=`
-  <h2>🔑 Receber por chave Pix</h2>
-  <p class="description">Informe os dados da chave que receberá o pagamento.</p>
-  <div class="notice">Esta é uma demonstração. O sistema não consulta bancos nem confirma pagamentos.</div>
-  <div class="field"><label>Nome do titular</label><input id="pixOwner" placeholder="Nome de quem vai receber"></div>
-  <div class="field"><label>Tipo de chave</label>
-   <select id="pixType">
-    <option value="CPF/CNPJ">CPF/CNPJ</option>
-    <option value="E-mail">E-mail</option>
-    <option value="Telefone">Telefone</option>
-    <option value="Chave aleatória">Chave aleatória</option>
-   </select>
+  <h2>🔑 Confirmar cobrança demonstrativa</h2>
+  <p class="description">A cobrança utilizará a chave fictícia salva nas Configurações.</p>
+  <div class="code-box">
+   <strong>Valor:</strong> ${fmt(currentCharge.amount)} MXN<br><br>
+   <strong>Titular:</strong> ${safe(pixKeyData.pix_holder)}<br><br>
+   <strong>Tipo:</strong> ${safe(pixKeyData.pix_type)}<br><br>
+   <strong>Chave:</strong> ${safe(pixKeyData.pix_key)}
   </div>
-  <div class="field"><label>Chave Pix</label><input id="pixKey" placeholder="Digite sua chave Pix"></div>
-  <button class="primary" onclick="finishPix()">Continuar →</button>
- `;
+  <div class="notice">Esta é apenas uma demonstração. Nenhum banco é consultado e nenhum pagamento é confirmado por esta chave.</div>
+  <button class="primary" onclick="finishPix()">Preparar cobrança →</button>`;
 }
 
 function finishPix(){
- const owner=$("pixOwner").value.trim();
- const type=$("pixType").value;
- const key=$("pixKey").value.trim();
+ if(!pixKeyData)return alert("Cadastre uma chave demonstrativa nas Configurações.");
 
- if(!owner||!key)return alert("Preencha o nome do titular e a chave Pix.");
+ currentCharge.pix={
+  owner:pixKeyData.pix_holder,
+  type:pixKeyData.pix_type,
+  key:pixKeyData.pix_key
+ };
 
- currentCharge.pix={owner,type,key};
+ const p=currentCharge.pix;
 
  $("chargeResult").innerHTML=`
   <div style="text-align:center">
    <div style="font-size:42px;color:var(--green)">✓</div>
    <h2>Cobrança preparada</h2>
-   <p class="description">Compartilhe os dados com o cliente.</p>
+   <p class="description">Compartilhe os dados demonstrativos.</p>
   </div>
   <div class="code-box">
    <strong>Valor:</strong> ${fmt(currentCharge.amount)} MXN<br><br>
-   <strong>Titular:</strong> ${safe(owner)}<br><br>
-   <strong>Tipo de chave:</strong> ${safe(type)}<br><br>
-   <strong>Chave Pix:</strong> ${safe(key)}
+   <strong>Titular:</strong> ${safe(p.owner)}<br><br>
+   <strong>Tipo de chave:</strong> ${safe(p.type)}<br><br>
+   <strong>Chave demonstrativa:</strong> ${safe(p.key)}
   </div>
-  <div class="notice">O cliente deverá conferir os dados no aplicativo do banco. Esta demonstração não confirma o recebimento.</div>
+  <div class="notice">A chave exibida é fictícia. Esta demonstração não recebe, verifica ou confirma pagamentos bancários.</div>
   <button class="primary" onclick="sharePix()">Compartilhar pelo WhatsApp</button>
   <button class="secondary" style="width:100%;margin-top:10px" onclick="copyPix()">Copiar dados</button>
-  <button class="secondary" style="width:100%;margin-top:10px" onclick="newCharge()">Criar outra cobrança</button>
- `;
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="newCharge()">Criar outra cobrança</button>`;
 
  showChargeStep(3);
 }
 
 function sharePix(){
+ if(!currentCharge?.pix)return;
  const p=currentCharge.pix;
- const msg=`Cobrança demonstrativa
-Valor: ${fmt(currentCharge.amount)} MXN
-Titular: ${p.owner}
-Tipo de chave: ${p.type}
-Chave Pix: ${p.key}
+ const msg=`COBRANÇA DEMONSTRATIVA - PESO MEXICANO
 
-Confira os dados antes de realizar qualquer pagamento.`;
+Valor: ${fmt(currentCharge.amount)} MXN
+Titular demonstrativo: ${p.owner}
+Tipo de chave: ${p.type}
+Chave fictícia: ${p.key}
+
+ATENÇÃO: dados fictícios para demonstração. Não realize pagamentos reais com essas informações.`;
 
  window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
 }
 
 function copyPix(){
+ if(!currentCharge?.pix)return;
  const p=currentCharge.pix;
- copyText(`Valor: ${fmt(currentCharge.amount)} MXN\nTitular: ${p.owner}\nTipo: ${p.type}\nChave Pix: ${p.key}`);
+ copyText(`COBRANÇA DEMONSTRATIVA\nValor: ${fmt(currentCharge.amount)} MXN\nTitular: ${p.owner}\nTipo: ${p.type}\nChave fictícia: ${p.key}\n\nNão é um pagamento real.`);
 }
+
+/* ==========================================
+   BOLETO VISUAL DEMONSTRATIVO
+========================================== */
 
 function showBoleto(){
  const fakeNumber="DEMO-"+String(currentCharge.id).slice(-10)+"-"+Math.floor(Math.random()*9000+1000);
  currentCharge.boletoNumber=fakeNumber;
 
+ const dueDate=new Date();
+ dueDate.setDate(dueDate.getDate()+3);
+ currentCharge.boletoDue=dueDate.toLocaleDateString("pt-BR");
+
+ const beneficiary=profile?.name||"Usuário demonstrativo";
+
  $("paymentDetails").innerHTML=`
   <h2>▤ Boleto demonstrativo</h2>
-  <p class="description">Resumo da cobrança que será compartilhada com o cliente.</p>
-  <div class="notice">Este não é um boleto bancário válido. Não possui registro, código de barras bancário ou possibilidade de pagamento.</div>
-  <div class="code-box">
-   <strong>Beneficiário:</strong> ${safe(profile?.name||"Usuário")}<br><br>
-   <strong>Valor:</strong> ${fmt(currentCharge.amount)} MXN<br><br>
-   <strong>Referência demonstrativa:</strong><br>${fakeNumber}<br><br>
-   <strong>Status:</strong> Aguardando
+  <p class="description">Documento ilustrativo da cobrança. Não é emitido por banco.</p>
+
+  <div class="boleto-paper">
+   <div class="boleto-top">
+    <div class="boleto-brand">₱ Peso Mexicano</div>
+    <span class="tag">DEMONSTRAÇÃO</span>
+   </div>
+
+   <div style="font-size:11px;color:#78847d;margin-bottom:6px">RECIBO / REFERÊNCIA DEMONSTRATIVA</div>
+   <div style="font-size:14px;font-weight:bold;margin-bottom:17px">${safe(fakeNumber)}</div>
+
+   <div class="field">
+    <label>Beneficiário demonstrativo</label>
+    <strong>${safe(beneficiary)}</strong>
+   </div>
+
+   <div class="row">
+    <div class="field">
+     <label>Valor ilustrativo</label>
+     <strong>${fmt(currentCharge.amount)} MXN</strong>
+    </div>
+    <div class="field">
+     <label>Vencimento ilustrativo</label>
+     <strong>${currentCharge.boletoDue}</strong>
+    </div>
+   </div>
+
+   <div class="field">
+    <label>Descrição</label>
+    <strong>${safe(currentCharge.description||"Cobrança demonstrativa")}</strong>
+   </div>
+
+   <div class="field">
+    <label>Status</label>
+    <strong style="color:var(--green)">Aguardando · Simulação</strong>
+   </div>
+
+   <div class="boleto-barcode"></div>
+   <div class="boleto-caption">Barras decorativas sem validade bancária</div>
   </div>
+
+  <div class="notice">
+   Este documento é apenas visual e demonstrativo. Não possui registro bancário, linha digitável válida, código de barras bancário ou possibilidade de pagamento. O vencimento é apenas ilustrativo.
+  </div>
+
   <button class="primary" onclick="shareBoleto()">Compartilhar pelo WhatsApp</button>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="copyBoleto()">Copiar dados do boleto</button>
   <button class="secondary" style="width:100%;margin-top:10px" onclick="newCharge()">Criar outra cobrança</button>
  `;
 }
 
-function shareBoleto(){
- const msg=`Cobrança demonstrativa
-Valor: ${fmt(currentCharge.amount)} MXN
+function boletoText(){
+ return `BOLETO DEMONSTRATIVO - PESO MEXICANO
+
 Referência: ${currentCharge.boletoNumber}
+Beneficiário demonstrativo: ${profile?.name||"Usuário demonstrativo"}
+Valor ilustrativo: ${fmt(currentCharge.amount)} MXN
+Vencimento ilustrativo: ${currentCharge.boletoDue}
+Descrição: ${currentCharge.description||"Cobrança demonstrativa"}
+Status: Aguardando - Simulação
 
-Atenção: esta é apenas uma demonstração, não é um boleto bancário válido.`;
-
- window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
+ATENÇÃO: este documento não é um boleto bancário válido. Não possui código de barras bancário, linha digitável ou possibilidade de pagamento.`;
 }
 
-/* QR CODE AGORA CONTÉM O LINK REAL DA COBRANÇA */
+function shareBoleto(){
+ if(!currentCharge)return;
+ window.open("https://wa.me/?text="+encodeURIComponent(boletoText()),"_blank");
+}
+
+function copyBoleto(){
+ if(!currentCharge)return;
+ copyText(boletoText());
+}
+
+/* ==========================================
+   QR CODE E LINK DE COBRANÇA
+========================================== */
+
 function showQRCode(){
  const payment=currentCharge.paymentRequest;
  const link=currentCharge.paymentUrl;
-
  const qrImage="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent(link);
 
  $("paymentDetails").innerHTML=`
@@ -1290,15 +1353,11 @@ function showQRCode(){
    <h2>${fmt(payment.amount)} MXN</h2>
    <span class="tag">Aguardando pagamento</span>
   </div>
-  <div class="field">
-   <label>Link de pagamento</label>
-   <div class="code-box">${safe(link)}</div>
-  </div>
+  <div class="field"><label>Link de pagamento</label><div class="code-box">${safe(link)}</div></div>
   <button class="primary" onclick="shareQR()">Compartilhar pelo WhatsApp</button>
   <button class="secondary" style="width:100%;margin-top:10px" onclick="copyPaymentLink()">Copiar link</button>
   <button class="secondary" style="width:100%;margin-top:10px" onclick="newCharge()">Criar outra cobrança</button>
-  <div class="notice">Quando outro usuário abrir o link, entrar na conta e confirmar o pagamento, o saldo demonstrativo será transferido automaticamente entre as duas carteiras.</div>
- `;
+  <div class="notice">Quando outro usuário abrir o link, entrar na conta e confirmar o pagamento, o saldo demonstrativo será transferido entre as duas carteiras.</div>`;
 }
 
 function shareQR(){
@@ -1314,13 +1373,9 @@ Esta operação não movimenta dinheiro real.`;
  window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
 }
 
-function copyPaymentLink(){
- copyText(currentCharge.paymentUrl);
-}
+function copyPaymentLink(){copyText(currentCharge.paymentUrl)}
 
-function backCharge(){
- showChargeStep(1);
-}
+function backCharge(){showChargeStep(1)}
 
 function newCharge(){
  currentCharge=null;
@@ -1335,9 +1390,7 @@ function copyText(text){
   navigator.clipboard.writeText(text)
    .then(()=>alert("Copiado!"))
    .catch(()=>prompt("Copie o texto:",text));
- }else{
-  prompt("Copie o texto:",text);
- }
+ }else prompt("Copie o texto:",text);
 }
 
 /* ==========================================
@@ -1346,14 +1399,10 @@ function copyText(text){
 
 async function loadPublicPayment(token){
  if(!token)return;
-
  $("publicPaymentScreen").classList.add("open");
  $("publicPaymentContent").innerHTML='<div class="empty">Carregando cobrança...</div>';
 
- const {data,error}=await sbClient.rpc("get_public_payment_request",{
-  p_token:token
- });
-
+ const {data,error}=await sbClient.rpc("get_public_payment_request",{p_token:token});
  if(error)throw error;
  if(!data)throw new Error("Cobrança não encontrada.");
 
@@ -1377,15 +1426,9 @@ function renderPublicPayment(){
  if(isPaid||isCancelled){
   action=`<div class="public-payment-status">${statusText}</div>`;
  }else if(!currentUser){
-  action=`
-   <div class="public-payment-status">Entre na sua conta para continuar.</div>
-   <button class="primary" onclick="openAuthForPayment()">Entrar para pagar</button>
-  `;
+  action=`<div class="public-payment-status">Entre na sua conta para continuar.</div><button class="primary" onclick="openAuthForPayment()">Entrar para pagar</button>`;
  }else{
-  action=`
-   <div class="public-payment-status">${statusText}</div>
-   <button class="primary" id="payPublicButton" onclick="payPublicRequest()">Confirmar pagamento demonstrativo</button>
-  `;
+  action=`<div class="public-payment-status">${statusText}</div><button class="primary" id="payPublicButton" onclick="payPublicRequest()">Confirmar pagamento demonstrativo</button>`;
  }
 
  $("publicPaymentContent").innerHTML=`
@@ -1393,13 +1436,9 @@ function renderPublicPayment(){
   <strong>${safe(request.beneficiary||"Usuário Peso Mexicano")}</strong>
   <div class="public-payment-amount">${fmt(request.amount)}</div>
   <div class="public-payment-label">MXN · Peso mexicano</div>
-  <div class="field">
-   <label>Descrição</label>
-   <div class="code-box">${safe(request.description||"Cobrança Peso Mexicano")}</div>
-  </div>
+  <div class="field"><label>Descrição</label><div class="code-box">${safe(request.description||"Cobrança Peso Mexicano")}</div></div>
   ${action}
-  ${currentUser?'<button class="secondary" style="width:100%;margin-top:10px" onclick="closePublicPayment()">Voltar ao aplicativo</button>':""}
- `;
+  ${currentUser?'<button class="secondary" style="width:100%;margin-top:10px" onclick="closePublicPayment()">Voltar ao aplicativo</button>':""}`;
 }
 
 function openAuthForPayment(){
@@ -1410,10 +1449,7 @@ function openAuthForPayment(){
 
 function closePublicPayment(){
  $("publicPaymentScreen").classList.remove("open");
- if(currentUser){
-  $("app").style.display="block";
-  refresh();
- }
+ if(currentUser){$("app").style.display="block";refresh()}
 }
 
 async function payPublicRequest(){
@@ -1421,47 +1457,24 @@ async function payPublicRequest(){
  if(!publicPaymentToken)return alert("Link de cobrança inválido.");
 
  const button=$("payPublicButton");
- if(button){
-  button.disabled=true;
-  button.textContent="Processando pagamento...";
- }
+ if(button){button.disabled=true;button.textContent="Processando pagamento..."}
 
  try{
-  /*
-   * A função SQL executa a operação de forma atômica:
-   * - valida a cobrança;
-   * - impede o pagamento pelo próprio beneficiário;
-   * - confere o saldo;
-   * - debita o pagador;
-   * - credita o beneficiário;
-   * - registra a transação;
-   * - marca a cobrança como paga.
-   */
-  const {data,error}=await sbClient.rpc("pay_demo_request",{
-   p_token:publicPaymentToken
-  });
-
+  const {data,error}=await sbClient.rpc("pay_demo_request",{p_token:publicPaymentToken});
   if(error)throw error;
 
   await loadCloudData();
 
-  const {data:updated,error:readError}=await sbClient.rpc("get_public_payment_request",{
-   p_token:publicPaymentToken
-  });
-
+  const {data:updated,error:readError}=await sbClient.rpc("get_public_payment_request",{p_token:publicPaymentToken});
   if(readError)throw readError;
 
   publicPaymentRequest=updated;
   refresh();
   renderPublicPayment();
-
   alert(data?.message||"Pagamento demonstrativo concluído!");
  }catch(error){
   alert(error.message||"Não foi possível concluir o pagamento.");
-  if(button){
-   button.disabled=false;
-   button.textContent="Confirmar pagamento demonstrativo";
-  }
+  if(button){button.disabled=false;button.textContent="Confirmar pagamento demonstrativo"}
  }
 }
 
@@ -1472,20 +1485,11 @@ async function payPublicRequest(){
 function addBank(){
  const name=$("bankName").value.trim();
  const owner=$("bankOwner").value.trim();
-
  if(!name||!owner)return alert("Informe a instituição e o titular.");
 
- banks.push({
-  id:Date.now(),
-  name,
-  owner,
-  number:$("bankNumber").value.trim()
- });
-
+ banks.push({id:Date.now(),name,owner,number:$("bankNumber").value.trim()});
  save("banks",banks);
-
  ["bankName","bankOwner","bankNumber"].forEach(id=>$(id).value="");
-
  refresh();
 }
 
@@ -1506,13 +1510,8 @@ function requestTransfer(){
  const amount=Number($("transferAmount").value);
  const bankId=$("sourceBank").value;
 
- if(!recipient||!account||!Number.isFinite(amount)||amount<=0||!bankId){
-  return alert("Preencha todos os campos.");
- }
-
- if(!security.transactionPassword){
-  return alert("Defina primeiro uma senha de transação em Configurações.");
- }
+ if(!recipient||!account||!Number.isFinite(amount)||amount<=0||!bankId)return alert("Preencha todos os campos.");
+ if(!security.transactionPassword)return alert("Defina primeiro uma senha de transação em Configurações.");
 
  pendingTransfer={recipient,account,amount,bankId};
 
@@ -1520,42 +1519,25 @@ function requestTransfer(){
   <h2>Confirmar registro</h2>
   <p>Destinatário: <b>${safe(recipient)}</b></p>
   <p>Valor: <b>${fmt(amount)} MXN</b></p>
-  <div class="field">
-   <label>Senha de transação</label>
-   <input id="confirmPass" type="password" placeholder="Digite sua senha">
-  </div>
+  <div class="field"><label>Senha de transação</label><input id="confirmPass" type="password" placeholder="Digite sua senha"></div>
   <button class="primary" onclick="confirmTransfer()">Confirmar registro demonstrativo</button>
-  <div class="notice">Este registro é local e não movimenta o saldo da carteira.</div>
- `;
-
+  <div class="notice">Este registro é local e não movimenta o saldo da carteira.</div>`;
  $("modalBg").classList.add("open");
 }
 
 function confirmTransfer(){
- if($("confirmPass").value!==security.transactionPassword){
-  return alert("Senha incorreta.");
- }
+ if($("confirmPass").value!==security.transactionPassword)return alert("Senha incorreta.");
 
- transfers.unshift({
-  ...pendingTransfer,
-  id:Date.now(),
-  date:new Date().toLocaleString(),
-  status:"Simulado"
- });
-
+ transfers.unshift({...pendingTransfer,id:Date.now(),date:new Date().toLocaleString(),status:"Simulado"});
  save("transfers",transfers);
  closeModal();
  pendingTransfer=null;
-
  ["recipient","recipientAccount","transferAmount"].forEach(id=>$(id).value="");
-
  alert("Registro demonstrativo criado. Nenhum dinheiro foi enviado.");
  refresh();
 }
 
-function closeModal(){
- $("modalBg").classList.remove("open");
-}
+function closeModal(){$("modalBg").classList.remove("open")}
 
 /* ==========================================
    SEGURANÇA LOCAL
@@ -1571,9 +1553,7 @@ function saveSecurity(){
  if(usePin&&!pin&&!security.pin)return alert("Defina um PIN.");
 
  security={
-  ...security,
-  usePassword,
-  usePin,
+  ...security,usePassword,usePin,
   password:password||security.password,
   pin:pin||security.pin
  };
@@ -1587,13 +1567,11 @@ function saveSecurity(){
 function saveTransactionPassword(){
  const p=$("transactionPassword").value;
  const c=$("transactionConfirm").value;
-
  if(p.length<4)return alert("Use pelo menos 4 caracteres.");
  if(p!==c)return alert("As senhas não coincidem.");
 
  security.transactionPassword=p;
  save("security",security);
-
  $("transactionPassword").value="";
  $("transactionConfirm").value="";
  alert("Senha de transação definida.");
@@ -1619,10 +1597,7 @@ function exportCSV(){
  sales.forEach(x=>rows.push(["Recebimento local",x.date,x.description,x.amount]));
  transfers.forEach(x=>rows.push(["Envio local",x.date,x.recipient,x.amount]));
 
- const csv="\ufeff"+rows.map(r=>
-  r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")
- ).join("\n");
-
+ const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
  const a=document.createElement("a");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob);
@@ -1639,6 +1614,7 @@ function exportCSV(){
 function resetDemo(){
  if(!confirm("Apagar todos os dados locais desta conta?"))return;
 
+ /* A chave Pix fica no Supabase e não é apagada por esta função. */
  ["sales","banks","transfers","profile","security","language"].forEach(key=>{
   localStorage.removeItem(accountKey(key));
  });
@@ -1646,7 +1622,7 @@ function resetDemo(){
  loadAccountData();
  refresh();
 
- alert("Dados locais desta conta apagados. As transações e o saldo no Supabase não foram apagados.");
+ alert("Dados locais desta conta apagados. A chave Pix demonstrativa, as transações e o saldo no Supabase não foram apagados.");
 }
 
 /* ==========================================
@@ -1654,7 +1630,6 @@ function resetDemo(){
 ========================================== */
 
 iniciarPesoMexicano();
-
 </script>
 </body>
 </html>
