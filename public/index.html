@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -438,7 +437,15 @@ const PESO_SUPABASE_KEY =
 
 const sbClient = window.supabase.createClient(
  PESO_SUPABASE_URL,
- PESO_SUPABASE_KEY
+ PESO_SUPABASE_KEY,
+ {
+  auth:{
+   autoRefreshToken:true,
+   persistSession:true,
+   detectSessionInUrl:true,
+   flowType:"pkce"
+  }
+ }
 );
 
 let currentUser = null;
@@ -531,6 +538,8 @@ function switchAuthMode(){
  authMessage("");
 }
 
+/* FUNÇÃO ATUALIZADA: CADASTRO COM REDIRECIONAMENTO */
+
 async function submitAuth(){
  const email=$("authEmail").value.trim();
  const password=$("authPassword").value;
@@ -560,6 +569,7 @@ async function submitAuth(){
     email,
     password,
     options:{
+     emailRedirectTo:window.location.origin + "/",
      data:{display_name:name}
     }
    });
@@ -570,7 +580,7 @@ async function submitAuth(){
     await openUserAccount(data.user);
    }else{
     authMessage(
-     "Conta criada! Confira seu e-mail para confirmar o cadastro. Depois volte e entre na sua conta."
+     "Conta criada! Enviamos um link de confirmação para seu e-mail. Abra a mensagem e confirme seu cadastro. Você será direcionado de volta ao Peso Mexicano. Depois, entre na sua conta."
     );
    }
 
