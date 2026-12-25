@@ -287,6 +287,12 @@ footer{text-align:center;color:#9aa49e;font-size:11px;padding:20px}
  <p class="description">Envie saldo demonstrativo MXN para outro usuário cadastrado no Peso Mexicano.</p>
  <div class="card">
   <div class="field">
+   <label for="sourceBank">Conta de origem</label>
+   <select id="sourceBank">
+    <option value="">Selecione sua conta</option>
+   </select>
+  </div>
+  <div class="field">
    <label>Chave demonstrativa do destinatário</label>
    <input id="recipientPixKey" maxlength="120" autocomplete="off" placeholder="Digite a chave cadastrada no Peso Mexicano" oninput="clearVerifiedRecipient()">
   </div>
